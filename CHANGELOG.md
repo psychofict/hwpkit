@@ -4,6 +4,25 @@ All notable changes to `hwpkit` are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — 2026-12-21
+
+Documentation and packaging. The library code is unchanged and fully
+compatible with 1.0.0.
+
+### Added
+
+- **`llms.txt` and `llms-full.txt`**: plain-text guides to the whole
+  documentation for AI coding assistants and answer engines, served at
+  https://hwpkit.ebenworks.co/llms.txt and shipped in the source
+  distribution with the MIT `LICENSE` and this changelog.
+
+### Changed
+
+- The documentation lives at https://hwpkit.ebenworks.co, with a
+  quickstart, the API reference, format guides and a blog.
+- PyPI project links point to the documentation, the repository and the
+  changelog; the author link points to https://ebenworks.co.
+
 ## [1.0.0] — 2026-06-09
 
 First stable release. The public API is now committed to Semantic
