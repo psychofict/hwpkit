@@ -119,24 +119,101 @@ def _para_lineseg_after(records, para_record_index):
     return None
 
 
-def _regenerate_lineseg(records, para_record_index, new_chars: int):
+# PARA_HEADER field offsets
+_PH_CHAR_SHAPE_COUNT = 12
+_PH_LINE_SEG_COUNT = 16
+
+
+def _set_record_body(rec: dict, body: bytes):
+    rec["body"] = bytes(body)
+    rec["size"] = len(body)
+    if len(body) >= 0xFFF:
+        rec["force_extended_header"] = True
+        rec["header_len"] = 8
+    else:
+        rec.pop("force_extended_header", None)
+        rec["header_len"] = 4
+
+
+def _set_para_header_u16(records, para_record_index, offset, value):
+    body = bytearray(records[para_record_index]["body"])
+    if len(body) >= offset + 2:
+        struct.pack_into("<H", body, offset, value)
+        records[para_record_index]["body"] = bytes(body)
+
+
+def _para_record_after(records, para_record_index, tag):
+    """The paragraph's own record with `tag` (PARA_TEXT, PARA_CHAR_SHAPE,
+    PARA_LINE_SEG, ...), or None. Stops at the next record that is not a
+    child of this paragraph."""
+    level = records[para_record_index]["level"]
+    for j in range(para_record_index + 1, len(records)):
+        r = records[j]
+        if r["level"] <= level:
+            return None
+        if r["level"] == level + 1 and r["tag"] == tag:
+            return j
+    return None
+
+
+def _collapse_char_shapes(records, para_record_index):
+    """Give the whole paragraph the char shape of its first run.
+
+    The old runs are keyed to character positions of the old text; left in
+    place they paint new text with whatever mix of sizes and styles the old
+    text had (a placeholder's small italic aside, say). Hancom does the same
+    when you select a cell's text and type over it: the new text takes the
+    formatting at the start of the selection.
+    """
+    cs_idx = _para_record_after(records, para_record_index, TAG_PARA_CHAR_SHAPE)
+    if cs_idx is None or len(records[cs_idx]["body"]) < 8:
+        return
+    first_shape = struct.unpack_from("<I", records[cs_idx]["body"], 4)[0]
+    _set_record_body(records[cs_idx], struct.pack("<II", 0, first_shape))
+    _set_para_header_u16(records, para_record_index, _PH_CHAR_SHAPE_COUNT, 1)
+
+
+def _regenerate_lineseg(records, para_record_index, new_chars: int = 0):
     """Replace PARA_LINE_SEG with a 36-byte all-zero "dummy" LineSeg.
 
     Hancom treats an all-zero LineSeg as a sentinel meaning "no cached
     layout, recompute from PARA_CHAR_SHAPE font metrics." A stale present
     LineSeg is treated as authoritative, so just letting the original sit
     causes new text to overlay on the old single visual line. Deleting the
-    record outright makes Hancom reject the file as corrupted.
+    record outright makes Hancom reject the file as corrupted. Current rhwp
+    (tested with 0.9.3) reads the dummy the same way and lays the paragraph
+    out itself.
+
+    PARA_HEADER's line count is set to 1 to match the one segment left.
 
     Mirrors pyhwp's "더미 LineSeg를 만들어 준다" fallback.
     """
     ls_idx = _para_lineseg_after(records, para_record_index)
     if ls_idx is None:
         return
-    records[ls_idx]["body"] = b"\x00" * LINESEG_SIZE
-    records[ls_idx]["size"] = LINESEG_SIZE
-    records[ls_idx].pop("force_extended_header", None)
-    records[ls_idx]["header_len"] = 4
+    _set_record_body(records[ls_idx], b"\x00" * LINESEG_SIZE)
+    _set_para_header_u16(records, para_record_index, _PH_LINE_SEG_COUNT, 1)
+
+
+def _invalidate_layout(records, para_record_index):
+    """Dummy the layout cache of an edited paragraph and, when it sits in a
+    table cell or other sub-list, of every paragraph after it in that list.
+
+    Those later paragraphs keep their stored vertical positions otherwise,
+    so once the edited paragraph wraps onto more lines, viewers that trust
+    the stored positions (rhwp, for one) draw them on top of its new lines.
+    Body paragraphs (level 0) are left alone: the page flow handles them.
+    """
+    _regenerate_lineseg(records, para_record_index)
+    level = records[para_record_index]["level"]
+    if level == 0:
+        return
+    for j in range(para_record_index + 1, len(records)):
+        r = records[j]
+        if r["level"] < level or (r["level"] == level and r["tag"] != TAG_PARA_HEADER):
+            break
+        if r["level"] == level:
+            _regenerate_lineseg(records, j)
 
 
 def swap_in_para_text(records, paragraph_index, old: str, new: str):
@@ -200,7 +277,7 @@ def inject_text(records, paragraph_index, text: str):
     else:
         records.insert(pr_idx + 1, new_pt)
     if new_chars > 1:
-        _regenerate_lineseg(records, pr_idx, new_chars)
+        _invalidate_layout(records, pr_idx)
 
 
 def replace_text(records, paragraph_index, text: str):
@@ -235,8 +312,9 @@ def replace_text(records, paragraph_index, text: str):
     else:
         records[pt_idx].pop("force_extended_header", None)
         records[pt_idx]["header_len"] = 4
+    _collapse_char_shapes(records, pr_idx)
     if new_chars > 1:
-        _regenerate_lineseg(records, pr_idx, new_chars)
+        _invalidate_layout(records, pr_idx)
 
 
 def extract_text(records) -> str:

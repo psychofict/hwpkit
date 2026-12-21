@@ -15,8 +15,9 @@ doesn't.** If you understand the binary `CharShape` record, you already
 understand the HWPX `<hh:charPr>` element — they carry the same fields.
 Anything you learn fixing one side is a head start on the other.
 
-This doc is the Rosetta Stone. `hwpkit` ships binary editing today;
-HWPX support (planned) will reuse this mapping rather than relearn it.
+This doc is the Rosetta Stone. `hwpkit` edits both binary `.hwp` and
+XML-based `.hwpx` files, and this guide maps the records in one format
+to the corresponding elements in the other.
 
 ## The shared unit: HWPUNIT = 1/7200 inch
 
@@ -59,7 +60,7 @@ the HWPX namespaces `hh:` (head), `hp:` (paragraph), `hc:` (core).
 | Paragraph | `PARA_HEADER` (`0x42`) | `<hp:p>` | first 4 bytes = char count (high bit = control-para flag). |
 | Text run | `PARA_TEXT` (`0x43`) | `<hp:run>`/`<hp:t>` | UTF-16LE; inline controls share the run. `\r` terminates a paragraph. |
 | Run→shape binding | `PARA_CHAR_SHAPE` (`0x44`) | `charPrIDRef` on `<hp:run>` | `(start_pos, shape_id)` pairs ↔ per-run id reference. |
-| **Layout cache** | `PARA_LINE_SEG` (`0x45`) | `<hp:linesegarray>`/`<hp:lineseg>` | Cached line metrics in *both*. Binary: zero it to force recompute ([GOTCHAS §2](GOTCHAS.md#2-why-does-my-injected-text-render-as-a-smashed-single-line)). HWPX: builders usually omit it and let Hancom recompute. |
+| **Layout cache** | `PARA_LINE_SEG` (`0x45`) | `<hp:linesegarray>`/`<hp:lineseg>` | Cached line metrics in *both*. Binary: zero it to force recompute ([GOTCHAS §2](GOTCHAS.md#2-why-does-my-injected-text-render-as-a-smashed-single-line)). HWPX: optional; builders usually omit it and `hwpkit` removes it from edited paragraphs so Hancom recomputes. |
 | Table | `TABLE` (`0x4D`) under `CTRL_HEADER` (`0x47`) | `<hp:tbl>`/`<hp:tr>`/`<hp:tc>` | cell border/fill via the border-fill id. |
 | Embedded binary | `BIN_DATA` (`0x12`) + a `BinData/BIN%04X` CFB stream | `BinData/` ZIP part + manifest `<opf:item>` | the bytes of the image live here; everything else just references the id. |
 | **Picture** | `SHAPE_COMPONENT_PICTURE` (`0x55`) under a GSO `CTRL_HEADER` (`0x47`), inline-control char `0x0B` in `PARA_TEXT` | `<hp:pic>` (+ `<hc:img binaryItemIDRef>`, `<hp:orgSz>`/`<hp:curSz>`/`<hp:imgClip>`) | sizing = px × 75 (above). This is direction A's synthesis target. |

@@ -312,7 +312,10 @@ def dump(entries, out_path, target_sid_to_replace=None, new_data=None):
     struct.pack_into("<H", header, 28, 0xFFFE)
     struct.pack_into("<H", header, 30, 9)
     struct.pack_into("<H", header, 32, 6)
-    struct.pack_into("<I", header, 40, dir_sector_count)
+    # Number of directory sectors: MS-CFB requires 0 for a version-3 file
+    # (512-byte sectors), which is what Hancom writes. A non-zero value here
+    # makes stricter readers (kordoc, for one) treat the document as empty.
+    struct.pack_into("<I", header, 40, 0)
     struct.pack_into("<I", header, 44, fat_sector_count)
     struct.pack_into("<I", header, 48, first_dir_sector)
     struct.pack_into("<I", header, 52, 0)

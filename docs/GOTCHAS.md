@@ -33,6 +33,12 @@ sidesteps the comparison-rule trap entirely.
 
 `hwpkit.cfb.load` / `hwpkit.cfb.dump` does this.
 
+One header field needs care too. Offset `0x28` holds the number of
+directory sectors, and MS-CFB requires it to be 0 for a version-3 file
+(512-byte sectors), which is what Hancom writes. Hancom and olefile
+ignore a non-zero value, but stricter readers such as kordoc treat the
+whole document as empty. `hwpkit.cfb.dump` writes 0 there.
+
 ## 2. Why does my injected text render as a smashed single line?
 
 You updated `PARA_HEADER.chars` and added or replaced `PARA_TEXT`, but
@@ -54,11 +60,36 @@ The all-zero LineSeg is pyhwp's documented "dummy LineSeg" fallback
 (`hwp5/xmlmodel.py`, comment "더미 LineSeg를 만들어 준다"). Hancom
 treats it as a sentinel meaning "no cached layout, please recompute."
 
-`hwpkit.records.inject_text` and `replace_text` already do this
+Three details make the dummy work in viewers other than Hancom too:
+
+- **Set the line count.** `PARA_HEADER` stores how many LineSeg entries
+  follow (offset 16). Set it to 1 to match the single dummy entry.
+- **Reset the rest of the cell.** The paragraphs after the edited one in
+  the same table cell keep their cached vertical positions. Once the
+  edited text wraps onto more lines, viewers that trust those positions
+  (rhwp, for one) draw them on top of it, so their LineSegs get the dummy
+  as well.
+- **Use one char shape.** `PARA_CHAR_SHAPE` keys formatting runs to
+  character positions in the old text. Left alone, the runs paint the new
+  text with the old mix of sizes and styles. `replace_text` keeps the
+  first run for the whole paragraph, as Hancom does when you type over a
+  selection.
+
+Current rhwp (tested with 0.9.3) reads the all-zero LineSeg the way
+Hancom does and lays the paragraph out itself. Do not try to compute the
+line breaks instead: Hancom trusts a non-zero cache, so an estimate that
+differs from its own font metrics shows up in Hancom as wrong line
+breaks or overlapping text.
+
+`hwpkit.records.inject_text` and `replace_text` already do all of this
 whenever the character count changes. Only when the count stays
 identical (e.g. a single-character checkbox swap `□` → `☑`) is it safe
 to leave the LineSeg untouched — and that's what `swap_in_para_text`
 relies on.
+
+HWPX has the same cache as `<hp:linesegarray>`. It is optional, so
+`hwpkit.hwpx` removes it from the edited paragraph and from the
+paragraphs after it in the same cell, and Hancom lays them out on open.
 
 ## 3. Why does my English text refuse to change font in Hancom?
 

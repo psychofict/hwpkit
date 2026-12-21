@@ -106,6 +106,27 @@ def _own_t_elements(p):
     return res
 
 
+def _drop_linesegs(p):
+    """Remove the paragraph's cached line layout (<hp:linesegarray>), and
+    that of every later paragraph in the same table cell or other sub-list.
+
+    The cache records where each line of the old text starts and how far
+    down each line sits. Hancom trusts it: stale entries make new text
+    overlap on the old lines, and a line start past the end of the new text
+    can stop the file from opening. Later paragraphs in a cell keep their
+    old positions too, so viewers draw them over the edited paragraph's new
+    lines. With no cache, Hancom and rhwp lay those paragraphs out again on
+    open. The element is optional; Hancom omits it too.
+    """
+    targets = [p]
+    parent = p.getparent()
+    if parent is not None and _localname(parent.tag) == "subList":
+        targets += list(p.itersiblings("{%s}p" % HP_NS))
+    for q in targets:
+        for arr in q.findall("{%s}linesegarray" % HP_NS):
+            q.remove(arr)
+
+
 def _para_text(p) -> str:
     return "".join("".join(t.itertext()) for t in _own_t_elements(p))
 
@@ -196,6 +217,7 @@ class HwpxFile:
             if run is None:
                 run = etree.SubElement(p, "{%s}run" % HP_NS)
             etree.SubElement(run, "{%s}t" % HP_NS).text = text
+        _drop_linesegs(p)
         self._modified.add(self._sections[spos][0])
 
     def replace_text(self, index: int, text: str):

@@ -178,7 +178,7 @@ def anchor_picture(section_records: List[dict], paragraph_index: int,
             pt["header_len"] = 8
 
     # dummy the PARA_LINE_SEG so Hancom recomputes layout (GOTCHAS §2)
-    R._regenerate_lineseg(section_records, pr_idx, chars + GSO_INLINE_CODE_UNITS)
+    R._invalidate_layout(section_records, pr_idx)
 
     # find the insertion point: after the host paragraph's layout records,
     # before the next PARA_HEADER

@@ -4,6 +4,35 @@ All notable changes to `hwpkit` are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] — 2026-12-21
+
+Fixes for edited files in readers other than Hancom. Fully compatible
+with 1.0.1.
+
+### Fixed
+
+- **Saved `.hwp` files read in full everywhere.** The container header
+  now stores 0 as the directory sector count, as MS-CFB requires for
+  version-3 files and as Hancom writes it. kordoc read the old value as
+  an empty document.
+- **`replace_text` keeps one format.** The new text takes the formatting
+  of the paragraph's first run. The old runs were keyed to positions in
+  the old text and painted the new text with a mix of sizes and styles.
+- **Edited table cells no longer overlap.** The paragraphs after an
+  edited one in the same cell are laid out again too, so viewers that
+  trust cached positions (rhwp) no longer draw them over the new lines.
+  The paragraph header's line count now matches its single dummy line.
+- **HWPX edits drop the stale layout cache.** Editing a paragraph removes
+  its `<hp:linesegarray>`, and those of later paragraphs in the same
+  cell, so Hancom and rhwp lay the new text out instead of placing it on
+  the old lines.
+
+### Changed
+
+- The format guides describe HWPX editing as shipped, and GOTCHAS covers
+  the header field and the layout details. `llms.txt` and `llms-full.txt`
+  are regenerated.
+
 ## [1.0.1] — 2026-12-21
 
 Documentation and packaging. The library code is unchanged and fully

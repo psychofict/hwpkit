@@ -89,8 +89,15 @@ mkdocs serve            # or: mkdocs build
   insert so a new `BinData` stream can be added.
 - **LineSeg cache.** When a paragraph's char count changes, its `PARA_LINE_SEG`
   must be replaced with **36 zero bytes** (dummy) or text renders smashed onto
-  one line. `records._regenerate_lineseg` does this; the no-op case is a
-  same-length `swap_in_para_text`.
+  one line. `records._regenerate_lineseg` does this and sets the PARA_HEADER
+  line count (offset 16) to 1; `records._invalidate_layout` also dummies the
+  later paragraphs of the same cell. Never compute line breaks: Hancom trusts
+  a non-zero cache. HWPX: `hwpx._drop_linesegs` removes `<hp:linesegarray>`.
+  The no-op case is a same-length `swap_in_para_text`.
+- **One char shape after `replace_text`.** Old `PARA_CHAR_SHAPE` runs are keyed
+  to old character positions; `records._collapse_char_shapes` keeps the first.
+- **CFB header offset 0x28 must be 0** (version 3). kordoc reads a non-zero
+  value as an empty document.
 - **`replace_text("")` corrupts the file** when combined with other edits. Use
   a `" "` / `"—"` placeholder, never empty.
 - **CharShape has 7 per-script font slots** (Hangul/Latin/Hanja/JP/Symbol/User/
