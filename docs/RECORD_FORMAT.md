@@ -148,7 +148,7 @@ A picture is a **GSO** (general shape object). In the host paragraph:
   line/fill, 4 corner points (image rect, HWPUNIT), crop, inner margins,
   then the **`bin_id` (uint16) at offset 71**, then bright/contrast/
   effect. Extents are pixels × 75 (see
-  [OBJECT_MODEL.md](OBJECT_MODEL.md#the-shared-unit-hwpunit--17200-inch)).
+  [OBJECT_MODEL.md](OBJECT_MODEL.md#the-shared-unit-hwpunit-17200-inch)).
 
 So: register bytes (1+2), then anchor the GSO chain (3) in a target
 paragraph, with the picture record pointing back at the `bin_id`.

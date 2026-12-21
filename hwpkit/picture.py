@@ -210,8 +210,8 @@ def place_image(input_path: str, output_path: str, image_path: str,
         from PIL import Image
     except ImportError:  # pragma: no cover
         raise ImportError("place_image needs Pillow — `pip install hwpkit[image]`")
-    img = Image.open(image_path)
-    px_w, px_h = img.size
+    with Image.open(image_path) as img:  # close it, or Windows keeps the file locked
+        px_w, px_h = img.size
     ext = image_path.rsplit(".", 1)[-1].lower()
 
     native_w = px_w * PX_TO_HWPUNIT

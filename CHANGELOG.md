@@ -4,6 +4,35 @@ All notable changes to `hwpkit` are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] — 2026-12-21
+
+Python 3.14 and 3.15 support and a file-handle fix. Fully compatible
+with 1.0.2.
+
+### Fixed
+
+- **`place_image` closes the image file.** The image was opened to read
+  its size and left open, so on Windows the seal or signature file stayed
+  locked after the call. `HwpFile.place_image`, `HwpxFile.place_image`
+  and the file-to-file `place_image` now close it.
+- **`cfb.load` closes the container on a damaged file.** The handle is
+  released when reading fails part-way, which matters in batch jobs that
+  meet broken files.
+
+### Added
+
+- Python 3.14 and 3.15 in the supported versions and the CI matrix. All
+  67 tests, including those on a real government form, pass on Python 3.9
+  to 3.15.
+
+### Changed
+
+- Package metadata uses the SPDX licence form (`license = "MIT"` with
+  `license-files`), which setuptools requires for builds after
+  18 February 2027. The build needs setuptools 77 or later.
+- CI checks that the sdist and wheel build and pass `twine check`, fails
+  on any file left open, and runs on the current GitHub Actions releases.
+
 ## [1.0.2] — 2026-12-21
 
 Fixes for edited files in readers other than Hancom. Fully compatible
@@ -149,6 +178,9 @@ model, now documented in [docs/OBJECT_MODEL.md](https://github.com/psychofict/hw
   topology, per-script `CharShape` font control, and the `hwpkit-inspect`
   / `hwpkit-text` CLIs.
 
+[1.0.3]: https://github.com/psychofict/hwpkit/releases/tag/v1.0.3
+[1.0.2]: https://github.com/psychofict/hwpkit/releases/tag/v1.0.2
+[1.0.1]: https://github.com/psychofict/hwpkit/releases/tag/v1.0.1
 [1.0.0]: https://github.com/psychofict/hwpkit/releases/tag/v1.0.0
 [0.2.1]: https://github.com/psychofict/hwpkit/releases/tag/v0.2.1
 [0.2.0]: https://github.com/psychofict/hwpkit/releases/tag/v0.2.0

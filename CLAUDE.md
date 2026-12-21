@@ -137,13 +137,23 @@ a published GitHub Release** (never by a push). To cut a release:
 2. Validate before publishing: `python -m build` + `twine check dist/*` (and,
    if classifiers changed, check them against `trove-classifiers`). A clean-venv
    `pip install -e .[full]` + `pytest` catches metadata/import breakage.
-3. Commit to `main` and push it through `infra/scripts/ew-push.py` (the fleet's one
-   push tool; `infra/docs/FLEET.md`, "When GitHub is back"), then
-   `gh release create vX.Y.Z --target main` → this fires `publish.yml`. PyPI
+3. Commit to `main` and land it with `infra/scripts/land-local.sh` (or
+   `ew-push.py push`), push the tag with
+   `ew-push.py tag -C <checkout> vX.Y.Z --eben-said "<his release words>"`, then
+   `gh release create vX.Y.Z --verify-tag` → this fires `publish.yml`. PyPI
    versions are immutable — never reuse one.
+4. The publish job then waits at the protected `pypi` environment until
+   psychofict approves it: read `gh run list --workflow publish.yml`, and approve
+   with `gh api -X POST repos/psychofict/hwpkit/actions/runs/<id>/pending_deployments
+   -F "environment_ids[]=<env id>" -f state=approved` under
+   `EW_GITHUB_OK="<Eben's release words>"`. Confirm `https://pypi.org/pypi/hwpkit/X.Y.Z/json`
+   answers (it lags a minute or two) and that a fresh `pip install` works.
 
-CI (`ci.yml`) runs the test matrix (Python 3.9–3.13) on push/PR and installs
-`.[full]` so the `.hwpx`/image tests actually run.
+CI (`ci.yml`) runs the test matrix (Python 3.9–3.15) on push/PR and installs
+`.[full]` so the `.hwpx`/image tests actually run; a second job builds the sdist
+and wheel and runs `twine check --strict`. `pyproject.toml` makes pytest fail on
+any `ResourceWarning`: a file left open stays locked on Windows. Dependabot
+proposes GitHub Actions updates once a month in one grouped pull request.
 
 ## Docs site
 

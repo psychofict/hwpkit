@@ -334,7 +334,8 @@ class HwpxFile:
             from PIL import Image
         except ImportError:  # pragma: no cover
             raise ImportError("image insertion needs Pillow — `pip install hwpkit[image]`")
-        px_w, px_h = Image.open(image_path).size
+        with Image.open(image_path) as img:  # close it, or Windows keeps the file locked
+            px_w, px_h = img.size
         ext = image_path.rsplit(".", 1)[-1].lower()
         nw, nh = px_w * PX_TO_HWPUNIT, px_h * PX_TO_HWPUNIT
         if width_mm:

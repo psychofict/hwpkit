@@ -84,6 +84,13 @@ def load(path: str):
     Stream data is in entry.data; storages have data=None.
     """
     ole = olefile.OleFileIO(path)
+    try:
+        return _entries_from(ole)
+    finally:
+        ole.close()  # also on a damaged file, so the handle is not left open
+
+
+def _entries_from(ole):
     raw = _read_dir_raw(ole)
     entries = {}
     for de in ole.direntries:
@@ -121,7 +128,6 @@ def load(path: str):
             mtime=mtime,
             data=data,
         )
-    ole.close()
     return entries
 
 

@@ -30,7 +30,7 @@ This file describes https://hwpkit.ebenworks.co, the official site of hwpkit, ma
 ## hwpkit
 
 hwpkit
-hwpkit is a pure-Python library that reads, edits and extracts text from Korean HWP and HWPX files, the document formats of Hancom Office (한글). One API opens both the binary HWP 5.0 format and the XML-based HWPX (OWPML) format. It needs no Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to 3.13. It is MIT licensed and made by Ebenworks.
+hwpkit is a pure-Python library that reads, edits and extracts text from Korean HWP and HWPX files, the document formats of Hancom Office (한글). One API opens both the binary HWP 5.0 format and the XML-based HWPX (OWPML) format. It needs no Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to 3.15. It is MIT licensed and made by Ebenworks.
 Get started View on GitHub PyPI
 Korean government, universities, courts, and most Korean enterprises run on HWP (한글, Hangul Word Processor), the .hwp and .hwpx formats from Hancom Office. The rest of the world's tooling (python-docx, pdfplumber, unstructured, LibreOffice) can't read them, and the few that try need a Windows box with Hancom installed driving it over COM.
 hwpkit is the missing piece. Pure Python, cross-platform, zero external apps: install it and start reading, editing, and extracting Korean documents in three lines.
@@ -176,6 +176,12 @@ Needs Pillow (pip install hwpkit[image]).
 
 Changelog ¶
 All notable changes to hwpkit are documented here. The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
+Python 3.14 and 3.15 support and a file-handle fix. Fully compatible with 1.0.2.
+- place_image closes the image file. The image was opened to read its size and left open, so on Windows the seal or signature file stayed locked after the call. HwpFile.place_image, HwpxFile.place_image and the file-to-file place_image now close it.
+- cfb.load closes the container on a damaged file. The handle is released when reading fails part-way, which matters in batch jobs that meet broken files.
+- Python 3.14 and 3.15 in the supported versions and the CI matrix. All 67 tests, including those on a real government form, pass on Python 3.9 to 3.15.
+- Package metadata uses the SPDX licence form (license = "MIT" with license-files), which setuptools requires for builds after 18 February 2027. The build needs setuptools 77 or later.
+- CI checks that the sdist and wheel build and pass twine check, fails on any file left open, and runs on the current GitHub Actions releases.
 Fixes for edited files in readers other than Hancom. Fully compatible with 1.0.1.
 - Saved .hwp files read in full everywhere. The container header now stores 0 as the directory sector count, as MS-CFB requires for version-3 files and as Hancom writes it. kordoc read the old value as an empty document.
 - replace_text keeps one format. The new text takes the formatting of the paragraph's first run. The old runs were keyed to positions in the old text and painted the new text with a mix of sizes and styles.
@@ -194,12 +200,6 @@ First stable release. The public API is now committed to Semantic Versioning: no
 Docs & discoverability — no code changes; fully compatible with 0.2.0.
 - Rewrote the README around both formats and the pure-Python / no-Hancom story, with a clearer feature comparison and use-case framing.
 - Expanded PyPI keywords and classifiers (HWPX, OWPML, RAG/LLM, NLP, RPA, Python 3.13); bumped Development Status to Beta; sharpened the summary.
-The dual-format release: hwpkit now spans both Hancom serializations — binary .hwp and XML .hwpx — through one API, and gains image insertion on both. .hwp and .hwpx are two encodings of one document model, now documented in docs/OBJECT_MODEL.md.
-- .hwpx (OWPML) support — a new hwpkit.hwpx module:
-- extract_text_from_hwpx(path) — clean text from every section in document order, table-cell content included.
-- HwpxFile — an editor mirroring the binary verbs: inject_text, replace_text, swap_in_para_text, plus describe() / paragraphs() for locating fields. save() re-serializes only the parts that changed and copies the rest byte-for-byte (mimetype kept stored and first).
-- fill_hwpx(in, out, edit_fn) — the one-call analogue of fill_hwp.
-- Image insertion on both formats:
 
 ## hwpkit vs alternatives
 

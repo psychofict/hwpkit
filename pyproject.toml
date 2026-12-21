@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]   # 77 reads the SPDX `license` string and `license-files`
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "hwpkit"
-version = "1.0.2"
+version = "1.0.3"
 description = "Read, edit & extract text from Korean HWP & HWPX (Hancom Office / 한글) files in pure Python — no Hancom, no Windows. Fill forms, insert seals/signatures, and feed Korean documents to LLM/RAG pipelines."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "psychofict" }]
 requires-python = ">=3.9"
 dependencies = ["olefile>=0.46"]
@@ -23,7 +24,6 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
-    "License :: OSI Approved :: MIT License",
     "Natural Language :: Korean",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -32,6 +32,8 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Office/Business",
     "Topic :: Office/Business :: Office Suites",
     "Topic :: Text Processing :: Markup",
@@ -60,3 +62,10 @@ hwpkit-text = "hwpkit.extract:main"
 [tool.setuptools.packages.find]
 include = ["hwpkit*"]
 exclude = ["tests*", "examples*"]
+
+[tool.pytest.ini_options]
+# A file left open is a bug here: on Windows it stays locked after the call.
+filterwarnings = [
+    "error::ResourceWarning",
+    "error::pytest.PytestUnraisableExceptionWarning",
+]

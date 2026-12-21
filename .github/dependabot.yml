@@ -1,0 +1,13 @@
+# Keeps the pinned GitHub Actions current: one grouped pull request a month.
+# The library's own dependencies are lower bounds (olefile, lxml, Pillow), so
+# there is nothing for Dependabot to bump there; CI installs their latest releases.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]

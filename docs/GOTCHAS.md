@@ -187,4 +187,4 @@ or a scale matrix `display / native` (HWPX). A 200×80 px seal at 1:1 is
 
 This is **not** an HWPX quirk — `75` is literally `7200/96`, so the same
 arithmetic drives binary `SHAPE_COMPONENT_PICTURE` extents and HWPX
-`<hp:orgSz>` alike. See [OBJECT_MODEL.md](OBJECT_MODEL.md#the-shared-unit-hwpunit--17200-inch).
+`<hp:orgSz>` alike. See [OBJECT_MODEL.md](OBJECT_MODEL.md#the-shared-unit-hwpunit-17200-inch).

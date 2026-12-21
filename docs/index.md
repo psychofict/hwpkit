@@ -12,7 +12,7 @@ description: >-
 HWP and HWPX files**, the document formats of Hancom Office (한글). One API opens
 both the binary HWP 5.0 format and the XML-based HWPX (OWPML) format. It needs no
 Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to
-3.13. It is MIT licensed and made by [Ebenworks](https://ebenworks.co/).
+3.15. It is MIT licensed and made by [Ebenworks](https://ebenworks.co/).
 
 [Get started](quickstart.md){ .md-button .md-button--primary }
 [View on GitHub](https://github.com/psychofict/hwpkit){ .md-button }
@@ -125,7 +125,7 @@ the **same methods**.
 
 <details class="faq-item question">
 <summary>Do I need Hancom Office or Windows?</summary>
-<p>No. It needs no Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to 3.13. Linux, macOS, Windows, containers, Lambda. No Hancom, no pywin32, no COM, no LibreOffice subprocess. Tools such as python-docx, pdfplumber, unstructured and LibreOffice can't read HWP files, and the few that try need a Windows box with Hancom installed driving it over COM. pyhwpx, by contrast, automates the Hancom Office application over Windows COM, so it requires Windows and a Hancom installation and can't run on a Linux server, in CI, or in a container.</p>
+<p>No. It needs no Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to 3.15. Linux, macOS, Windows, containers, Lambda. No Hancom, no pywin32, no COM, no LibreOffice subprocess. Tools such as python-docx, pdfplumber, unstructured and LibreOffice can't read HWP files, and the few that try need a Windows box with Hancom installed driving it over COM. pyhwpx, by contrast, automates the Hancom Office application over Windows COM, so it requires Windows and a Hancom installation and can't run on a Linux server, in CI, or in a container.</p>
 </details>
 
 <details class="faq-item question">
