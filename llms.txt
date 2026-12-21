@@ -2,7 +2,7 @@
 
 > hwpkit reads, edits and extracts text from Korean HWP and HWPX (Hancom Office / 한글) files in pure Python. No Hancom install, no Windows, no COM automation.
 
-This file describes https://hwpkit.ebenworks.co, the official site of hwpkit, made by Ebenworks. It is built from the site's own pages and was last built on 2026-10-06.
+This file describes https://hwpkit.ebenworks.co, the official site of hwpkit, made by Ebenworks. It is built from the site's own pages and was last built on 2026-12-21.
 
 ## What it does
 
@@ -30,27 +30,27 @@ This file describes https://hwpkit.ebenworks.co, the official site of hwpkit, ma
 ## hwpkit
 
 hwpkit
-hwpkit is a pure-Python library that reads, edits and extracts text from Korean HWP and HWPX files , the document formats of Hancom Office (한글). One API opens both the binary HWP 5.0 format and the XML-based HWPX (OWPML) format. It needs no Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to 3.13. It is MIT licensed and made by Ebenworks .
+hwpkit is a pure-Python library that reads, edits and extracts text from Korean HWP and HWPX files, the document formats of Hancom Office (한글). One API opens both the binary HWP 5.0 format and the XML-based HWPX (OWPML) format. It needs no Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to 3.13. It is MIT licensed and made by Ebenworks.
 Get started View on GitHub PyPI
-Korean government, universities, courts, and most Korean enterprises run on HWP (한글, Hangul Word Processor), the .hwp and .hwpx formats from Hancom Office. The rest of the world's tooling ( python-docx , pdfplumber , unstructured , LibreOffice) can't read them , and the few that try need a Windows box with Hancom installed driving it over COM.
+Korean government, universities, courts, and most Korean enterprises run on HWP (한글, Hangul Word Processor), the .hwp and .hwpx formats from Hancom Office. The rest of the world's tooling (python-docx, pdfplumber, unstructured, LibreOffice) can't read them, and the few that try need a Windows box with Hancom installed driving it over COM.
 hwpkit is the missing piece. Pure Python, cross-platform, zero external apps: install it and start reading, editing, and extracting Korean documents in three lines.
-The base install needs only olefile . The [hwpx] extra adds lxml for .hwpx files, [image] adds Pillow for seals and signatures, and [full] adds both.
-from hwpkit import extract_text_from_file print ( extract_text_from_file ( "계약서.hwp" )) # …or .hwpx — auto-detected
+The base install needs only olefile. The [hwpx] extra adds lxml for .hwpx files, [image] adds Pillow for seals and signatures, and [full] adds both.
+from hwpkit import extract_text_from_file print ( extract_text_from_file ( "계약서.hwp")) # …or .hwpx — auto-detected
 That's it. No Hancom license. No Windows. No headless office server.
 📄 Both formats, one API
 Binary .hwp (HWP 5.0) and XML .hwpx (OWPML). open_document() hands you the same editor either way — you never branch on format.
 🐍 Pure Python, runs anywhere
-Linux, macOS, Windows, containers, Lambda. No Hancom, no pywin32 , no COM, no LibreOffice subprocess.
+Linux, macOS, Windows, containers, Lambda. No Hancom, no pywin32, no COM, no LibreOffice subprocess.
 🤖 Built for LLM / RAG
-Clean Korean text out of any .hwp / .hwpx , ready to chunk and embed — the preprocessing step your retrieval pipeline was missing.
+Clean Korean text out of any .hwp/.hwpx, ready to chunk and embed — the preprocessing step your retrieval pipeline was missing.
 ✍️ Edit without corrupting
 Fill government & university forms, tick checkboxes, rewrite cells — and the binary container is rebuilt while preserving the directory tree Hancom validates on open.
 🖋️ Insert seals & signatures
-Stamp a 도장/직인/서명 image into a form cell — into both .hwp and .hwpx .
+Stamp a 도장/직인/서명 image into a form cell — into both .hwp and .hwpx.
 ⚖️ MIT licensed, tiny core
-Base install is just olefile ; lxml and Pillow are optional extras, loaded lazily only when you use .hwpx or images.
-from hwpkit import open_document doc = open_document ( "template.hwp" ) # or "template.hwpx" — auto-detected print ( doc . describe ()) # list paragraphs to find field indices doc . inject_text ( 24 , "홍길동" ) # fill an empty cell doc . swap_in_para_text ( 40 , "□ 석사" , "☑ 석사" ) # tick a checkbox doc . replace_text ( 75 , "2026. 05. 19." ) # overwrite a cell doc . place_image ( 42 , "seal.png" , width_mm = 30 ) # stamp a 도장 / signature doc . save ( "out.hwp" )
-open_document returns an HwpFile or HwpxFile depending on the file — both expose the same methods .
+Base install is just olefile; lxml and Pillow are optional extras, loaded lazily only when you use .hwpx or images.
+from hwpkit import open_document doc = open_document ( "template.hwp") # or "template.hwpx" — auto-detected print ( doc. describe ()) # list paragraphs to find field indices doc. inject_text ( 24, "홍길동") # fill an empty cell doc. swap_in_para_text ( 40, "□ 석사", "☑ 석사") # tick a checkbox doc. replace_text ( 75, "2026. 05. 19.") # overwrite a cell doc. place_image ( 42, "seal.png", width_mm = 30) # stamp a 도장 / signature doc. save ( "out.hwp")
+open_document returns an HwpFile or HwpxFile depending on the file — both expose the same methods.
 - AI / RAG engineers indexing Korean documents into vector DBs.
 - Gov-tech & RPA teams auto-filling 관공서·대학 forms at scale.
 - Data engineers migrating HWP archives to text / structured data.
@@ -63,9 +63,10 @@ The four things that take a week to figure out the first time. If you're trying 
 You probably edited a BodyText/Section0 stream whose byte length changed, then wrote it back through a naive CFB writer.
 HWP is a Microsoft Compound File Binary (MS-CFB) container. Its directory is a red-black tree of named entries — siblings are ordered by name with specific comparison rules (MS-CFB §2.6.4: compare UTF-16 lengths first, then case-folded code points). Hancom validates the tree invariants on open, and most naive implementations get the name comparison wrong.
 The standard library workaround olefile.OleFileIO.write_stream sidesteps the problem by only allowing same-size rewrites — but you almost always change size when injecting Korean text.
-The fix: read the original 128-byte directory records straight from the file (not through olefile's parsed view) and preserve their sid_left , sid_right , sid_child , and color fields byte-for-byte in the output. The tree topology is already valid; reusing it sidesteps the comparison-rule trap entirely.
+The fix: read the original 128-byte directory records straight from the file (not through olefile's parsed view) and preserve their sid_left, sid_right, sid_child, and color fields byte-for-byte in the output. The tree topology is already valid; reusing it sidesteps the comparison-rule trap entirely.
 hwpkit.cfb.load / hwpkit.cfb.dump does this.
-You updated PARA_HEADER.chars and added or replaced PARA_TEXT , but didn't touch the PARA_LINE_SEG record (tag 0x45 ). Hancom caches the rendered line layout in that record. With stale cache data Hancom draws all your new characters overlaid on the original one-character line.
+One header field needs care too. Offset 0x28 holds the number of directory sectors, and MS-CFB requires it to be 0 for a version-3 file (512-byte sectors), which is what Hancom writes. Hancom and olefile ignore a non-zero value, but stricter readers such as kordoc treat the whole document as empty. hwpkit.cfb.dump writes 0 there.
+You updated PARA_HEADER.chars and added or replaced PARA_TEXT, but didn't touch the PARA_LINE_SEG record (tag 0x45). Hancom caches the rendered line layout in that record. With stale cache data Hancom draws all your new characters overlaid on the original one-character line.
 Things you might try, and why they fail:
 Approach
 Result
@@ -77,40 +78,39 @@ Build a multi-segment LineSeg covering the new chars
 Cell grows vertically, but text still smashes onto the last segment
 Replace the body with 36 zero bytes
 ✅ Hancom recomputes layout from PARA_CHAR_SHAPE metrics
-The all-zero LineSeg is pyhwp's documented "dummy LineSeg" fallback ( hwp5/xmlmodel.py , comment "더미 LineSeg를 만들어 준다"). Hancom treats it as a sentinel meaning "no cached layout, please recompute."
-hwpkit.records.inject_text and replace_text already do this whenever the character count changes. Only when the count stays identical (e.g. a single-character checkbox swap □ → ☑ ) is it safe to leave the LineSeg untouched — and that's what swap_in_para_text relies on.
-HWP's CharShape record (DocInfo tag 0x15 ) has seven per-script font slots:
-Slot
-Script
-When it's used
-한글 (Hangul)
+The all-zero LineSeg is pyhwp's documented "dummy LineSeg" fallback (hwp5/xmlmodel.py, comment "더미 LineSeg를 만들어 준다"). Hancom treats it as a sentinel meaning "no cached layout, please recompute."
+Three details make the dummy work in viewers other than Hancom too:
+- Set the line count. PARA_HEADER stores how many LineSeg entries follow (offset 16). Set it to 1 to match the single dummy entry.
+- Reset the rest of the cell. The paragraphs after the edited one in the same table cell keep their cached vertical positions. Once the edited text wraps onto more lines, viewers that trust those positions (rhwp, for one) draw them on top of it, so their LineSegs get the dummy as well.
+- Use one char shape. PARA_CHAR_SHAPE keys formatting runs to character positions in the old text. Left alone, the runs paint the new text with the old mix of sizes and styles. replace_text keeps the first run for the whole paragraph, as Hancom does when you type over a selection.
+Current rhwp (tested with 0.9.3) reads the all-zero LineSeg the way Hancom does and lays the paragraph out itself. Do not try to compute the line breaks instead: Hancom trusts a non-zero cache, so an estimate that differs from its own font metrics shows up in Hancom as wrong line breaks or overlapping text.
 
 ## Object model (HWP ↔ HWPX)
 
 One model, two serializations: HWP 5.0 ↔ HWPX ¶
 .hwp (binary) and .hwpx (XML) are not two formats so much as two serializations of the same document object model (Hancom calls it OWPML). The binary format writes the model as tagged records inside an MS-CFB container; HWPX writes the same model as OWPML XML inside a ZIP.
 This matters for hwpkit because knowledge transfers even where code doesn't. If you understand the binary CharShape record, you already understand the HWPX <hh:charPr> element — they carry the same fields. Anything you learn fixing one side is a head start on the other.
-This doc is the Rosetta Stone. hwpkit ships binary editing today; HWPX support (planned) will reuse this mapping rather than relearn it.
-Both serializations measure geometry in HWPUNIT = 1/7200 inch (see RECORD_FORMAT.md — PARA_LINE_SEG is in HWPUNIT; HWPX <hp:sz> / <hp:curSz> / <hp:orgSz> are too, with widthRelTo="ABSOLUTE" ).
+This doc is the Rosetta Stone. hwpkit edits both binary .hwp and XML-based .hwpx files, and this guide maps the records in one format to the corresponding elements in the other.
+Both serializations measure geometry in HWPUNIT = 1/7200 inch (see RECORD_FORMAT.md — PARA_LINE_SEG is in HWPUNIT; HWPX <hp:sz>/<hp:curSz>/<hp:orgSz> are too, with widthRelTo="ABSOLUTE").
 That gives one constant that shows up in both formats when you embed an image and need its native size in document units:
 1 px @ 96 dpi = 7200 / 96 = 75 HWPUNIT native_extent = pixels × 75
-So an HWPX <hp:orgSz> (and the binary picture's original extent) is the PNG's (width_px × 75, height_px × 75) ; the displayed size is reached by a scale matrix / current-size field. The "magic ×75" you see in image-embedding code is just "assume the bitmap is 96 px/inch." Same number, both formats.
-Provenance: this constant was first nailed down on the HWPX side (an external WeasyPrint/python-hwpx proposal builder uses F = 75 for <hp:orgSz> ). It is 7200/96 , so it applies verbatim to binary SHAPE_COMPONENT_PICTURE extents.
+So an HWPX <hp:orgSz> (and the binary picture's original extent) is the PNG's (width_px × 75, height_px × 75); the displayed size is reached by a scale matrix / current-size field. The "magic ×75" you see in image-embedding code is just "assume the bitmap is 96 px/inch." Same number, both formats.
+Provenance: this constant was first nailed down on the HWPX side (an external WeasyPrint/python-hwpx proposal builder uses F = 75 for <hp:orgSz>). It is 7200/96, so it applies verbatim to binary SHAPE_COMPONENT_PICTURE extents.
 DocInfo / BodyText records (binary) vs OWPML elements (HWPX). Tag numbers are the binary DocInfo/BodyText record tags; element names use the HWPX namespaces hh: (head), hp: (paragraph), hc: (core).
 Concept
 Binary record (tag)
 HWPX element
 Notes
 Font face
-FACE_NAME ( 0x13 )
+FACE_NAME (0x13)
 <hh:font> in <hh:fontface>
 One registration per face; referenced by id.
 Char formatting
-CHAR_SHAPE ( 0x15 )
-<hh:charPr> (+ 7-lang <hh:fontRef> )
-7 per-script font slots in both — see GOTCHAS §3 . The single most important shared insight.
+CHAR_SHAPE (0x15)
+<hh:charPr> (+ 7-lang <hh:fontRef>)
+7 per-script font slots in both — see GOTCHAS §3. The single most important shared insight.
 Para formatting
-PARA_SHAPE ( 0x19 )
+PARA_SHAPE (0x19)
 <hh:paraPr>
 align, indent, spacing, border ref, page-break-before.
 
@@ -118,9 +118,9 @@ align, indent, spacing, border ref, page-break-before.
 
 HWP 5.0 Record Format ¶
 Working notes for the record-level binary format used in BodyText/Section* and DocInfo streams. Distilled from pyhwp, the HWP 5.0 spec, and what Hancom actually accepts in practice.
-For how these binary records line up with their HWPX (OWPML) twins — and why the same CharShape , BorderFill , and HWPUNIT knowledge applies to both formats — see OBJECT_MODEL.md .
+For how these binary records line up with their HWPX (OWPML) twins — and why the same CharShape, BorderFill, and HWPUNIT knowledge applies to both formats — see OBJECT_MODEL.md.
 BodyText/Section* and DocInfo are raw deflate (no zlib header).
-import zlib zlib . decompress ( stream_bytes , - 15 ) # decompress zlib . compressobj ( 9 , zlib . DEFLATED , - 15 ) # compress
+import zlib zlib. decompress ( stream_bytes, - 15) # decompress zlib. compressobj ( 9, zlib. DEFLATED, - 15) # compress
 The FileHeader stream's 32-bit value at offset 36 indicates compression: bit 0 set → streams are compressed. Standard HWP files set this bit; some templates exported from third-party tools don't. Always check.
 Each record begins with a little-endian uint32:
 Bits
@@ -141,70 +141,70 @@ PARA_HEADER
 First 4 bytes = char count (uint32). High bit 0x80000000 is a "control paragraph" flag — preserve it when updating count.
 0x43
 PARA_TEXT
-UTF-16LE bytes. Use \n for soft line breaks, \r only as paragraph terminator. Char count must equal len(text + "\r") .
+UTF-16LE bytes. Use \n for soft line breaks, \r only as paragraph terminator. Char count must equal len(text + "\r").
 
 ## API reference
 
 API reference ¶
 Auto-generated from the source docstrings.
 The recommended way in — open any .hwp or .hwpx and get a uniform editor.
-open_document ( path : str )
-Open a .hwp or .hwpx and return a uniform editor — HwpFile or HwpxFile , detected by container content (not extension). Both expose the same methods, so downstream code doesn't care which format it got.
+open_document ( path: str)
+Open a .hwp or .hwpx and return a uniform editor — HwpFile or HwpxFile, detected by container content (not extension). Both expose the same methods, so downstream code doesn't care which format it got.
 Both classes expose the same methods, so code written against one works against the other.
-Load a binary .hwp , edit it in memory, and save a new file.
-Paragraphs are indexed in document order across every BodyText/Section* stream, matching HwpxFile 's convention.
-place_image ( index : int , image_path : str , width_mm : Optional [ float ] = None , ) -> int
-Embed image_path and anchor it in paragraph index . width_mm sets the displayed width (height follows aspect); native size if omitted. Returns the new bin id. Needs Pillow ( hwpkit[image] ).
-save ( out_path : str )
-Write a new .hwp . Only edited sections (and DocInfo, if an image was added) are re-serialized; the rest of the container is rebuilt from the original entries with the directory tree preserved.
-In-memory editor for a .hwpx. Mirrors the binary edit API ( inject_text / replace_text / swap_in_para_text ) but on OWPML, so the same calling code works across both Hancom formats.
-Paragraphs are indexed in document order across every section (nested table-cell paragraphs included), matching hwpkit.records.index_paragraphs . There is no layout cache to invalidate — Hancom recomputes from the XML.
+Load a binary .hwp, edit it in memory, and save a new file.
+Paragraphs are indexed in document order across every BodyText/Section* stream, matching HwpxFile's convention.
+place_image ( index: int, image_path: str, width_mm: Optional [ float ] = None,) -> int
+Embed image_path and anchor it in paragraph index. width_mm sets the displayed width (height follows aspect); native size if omitted. Returns the new bin id. Needs Pillow (hwpkit[image]).
+save ( out_path: str)
+Write a new .hwp. Only edited sections (and DocInfo, if an image was added) are re-serialized; the rest of the container is rebuilt from the original entries with the directory tree preserved.
+In-memory editor for a .hwpx. Mirrors the binary edit API (inject_text / replace_text / swap_in_para_text) but on OWPML, so the same calling code works across both Hancom formats.
+Paragraphs are indexed in document order across every section (nested table-cell paragraphs included), matching hwpkit.records.index_paragraphs. There is no layout cache to invalidate — Hancom recomputes from the XML.
 from hwpkit.hwpx import HwpxFile doc = HwpxFile.open("form.hwpx") doc.replace_text(12, "홍길동") doc.swap_in_para_text(8, "□ 동의", "☑ 동의") doc.save("out.hwpx")
 paragraphs ()
-Yield (index, text) for every paragraph — the HWPX analogue of records.describe , for locating which index is which form field.
-replace_text ( index : int , text : str )
-Rewrite paragraph index 's entire text content (keeps the first run's char formatting; drops any extra runs' text).
-inject_text ( index : int , text : str )
+Yield (index, text) for every paragraph — the HWPX analogue of records.describe, for locating which index is which form field.
+replace_text ( index: int, text: str)
+Rewrite paragraph index's entire text content (keeps the first run's char formatting; drops any extra runs' text).
+inject_text ( index: int, text: str)
 Fill an empty paragraph. Raises if it already has text (use replace_text to overwrite).
-swap_in_para_text ( index : int , old : str , new : str )
+swap_in_para_text ( index: int, old: str, new: str)
 Replace the first occurrence of old with new inside paragraph index (e.g. a checkbox □ → ☑). old must lie within a single text run.
-place_image ( paragraph_index : int , image_path : str , width_mm : float = None , ) -> str
-Embed image_path and anchor it (inline, treat-as-char) at the end of paragraph paragraph_index . width_mm sets the displayed width (height follows aspect); native size if omitted. Returns the image id.
-Needs Pillow ( pip install hwpkit[image] ).
+place_image ( paragraph_index: int, image_path: str, width_mm: float = None,) -> str
+Embed image_path and anchor it (inline, treat-as-char) at the end of paragraph paragraph_index. width_mm sets the displayed width (height follows aspect); native size if omitted. Returns the image id.
+Needs Pillow (pip install hwpkit[image]).
 
 ## Changelog
 
 Changelog ¶
-All notable changes to hwpkit are documented here. The format is based on Keep a Changelog , and this project adheres to Semantic Versioning .
+All notable changes to hwpkit are documented here. The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
+Fixes for edited files in readers other than Hancom. Fully compatible with 1.0.1.
+- Saved .hwp files read in full everywhere. The container header now stores 0 as the directory sector count, as MS-CFB requires for version-3 files and as Hancom writes it. kordoc read the old value as an empty document.
+- replace_text keeps one format. The new text takes the formatting of the paragraph's first run. The old runs were keyed to positions in the old text and painted the new text with a mix of sizes and styles.
+- Edited table cells no longer overlap. The paragraphs after an edited one in the same cell are laid out again too, so viewers that trust cached positions (rhwp) no longer draw them over the new lines. The paragraph header's line count now matches its single dummy line.
+- HWPX edits drop the stale layout cache. Editing a paragraph removes its <hp:linesegarray>, and those of later paragraphs in the same cell, so Hancom and rhwp lay the new text out instead of placing it on the old lines.
+- The format guides describe HWPX editing as shipped, and GOTCHAS covers the header field and the layout details. llms.txt and llms-full.txt are regenerated.
+Documentation and packaging. The library code is unchanged and fully compatible with 1.0.0.
+- llms.txt and llms-full.txt: plain-text guides to the whole documentation for AI coding assistants and answer engines, served at https://hwpkit.ebenworks.co/llms.txt and shipped in the source distribution with the MIT LICENSE and this changelog.
+- The documentation lives at https://hwpkit.ebenworks.co, with a quickstart, the API reference, format guides and a blog.
+- PyPI project links point to the documentation, the repository and the changelog; the author link points to https://ebenworks.co.
 First stable release. The public API is now committed to Semantic Versioning: no breaking changes without a 2.0.
 - open_document(path) — opens a .hwp or .hwpx (detected by container content) and returns a uniform editor. One calling pattern across both formats; downstream code never branches on format.
-- HwpFile — an object-oriented editor for binary .hwp mirroring HwpxFile : open / paragraphs / describe / paragraph_text / inject_text / replace_text / swap_in_para_text / place_image / save . Paragraphs are indexed across all BodyText sections.
-- Backward compatible: the functional helpers ( fill_hwp , the records -list editors, the file-to-file place_image , and all extraction functions) are unchanged and remain supported.
+- HwpFile — an object-oriented editor for binary .hwp mirroring HwpxFile: open / paragraphs / describe / paragraph_text / inject_text / replace_text / swap_in_para_text / place_image / save. Paragraphs are indexed across all BodyText sections.
+- Backward compatible: the functional helpers (fill_hwp, the records-list editors, the file-to-file place_image, and all extraction functions) are unchanged and remain supported.
 - Development status promoted to Production/Stable.
 Docs & discoverability — no code changes; fully compatible with 0.2.0.
 - Rewrote the README around both formats and the pure-Python / no-Hancom story, with a clearer feature comparison and use-case framing.
 - Expanded PyPI keywords and classifiers (HWPX, OWPML, RAG/LLM, NLP, RPA, Python 3.13); bumped Development Status to Beta; sharpened the summary.
-The dual-format release: hwpkit now spans both Hancom serializations — binary .hwp and XML .hwpx — through one API, and gains image insertion on both. .hwp and .hwpx are two encodings of one document model, now documented in docs/OBJECT_MODEL.md .
+The dual-format release: hwpkit now spans both Hancom serializations — binary .hwp and XML .hwpx — through one API, and gains image insertion on both. .hwp and .hwpx are two encodings of one document model, now documented in docs/OBJECT_MODEL.md.
 - .hwpx (OWPML) support — a new hwpkit.hwpx module:
 - extract_text_from_hwpx(path) — clean text from every section in document order, table-cell content included.
-- HwpxFile — an editor mirroring the binary verbs: inject_text , replace_text , swap_in_para_text , plus describe() / paragraphs() for locating fields. save() re-serializes only the parts that changed and copies the rest byte-for-byte (mimetype kept stored and first).
-- fill_hwpx(in, out, edit_fn) — the one-call analogue of fill_hwp .
+- HwpxFile — an editor mirroring the binary verbs: inject_text, replace_text, swap_in_para_text, plus describe() / paragraphs() for locating fields. save() re-serializes only the parts that changed and copies the rest byte-for-byte (mimetype kept stored and first).
+- fill_hwpx(in, out, edit_fn) — the one-call analogue of fill_hwp.
 - Image insertion on both formats:
-- place_image(in, out, img, paragraph_index, width_mm=…) for binary .hwp — adds a BinData stream, registers a BIN_DATA record + bumps the ID_MAPPINGS count, and anchors a gso picture object.
-- HwpxFile.place_image(paragraph_index, img, width_mm=…) for .hwpx — adds the BinData/ part, registers it in content.hpf ( isEmbeded="1" ), and anchors an inline <hp:pic> .
-- Image extents follow the shared HWPUNIT rule (pixels × 75 = 7200/96).
-- CFB entry insertion — cfb.add_stream , cfb.add_storage , and cfb.find_entry , built on a correct red-black-tree insert (so Hancom's on-open directory-tree validation passes). This is what makes adding a new BinData stream possible without corrupting the container.
-- Unified text extraction — extract_text_from_file(path) detects .hwp vs .hwpx by container content (not extension); the hwpkit-text CLI dispatches the same way.
-- Docs — docs/OBJECT_MODEL.md (binary-record ↔ OWPML map and the shared HWPUNIT unit); docs/RECORD_FORMAT.md gains an "Embedded images" section; docs/GOTCHAS.md gains §5 on image-extent sizing.
-- Optional extras — hwpkit[hwpx] (lxml), hwpkit[image] (Pillow), hwpkit[full] . Both heavy deps are imported lazily, so the core install stays at just olefile .
-- Backward compatible: every existing import and function is unchanged.
-- lxml / Pillow are only required for the features that use them; a binary-only .hwp workflow needs neither.
-- Credit Ebenworks in the README footer and PyPI sidebar.
 
 ## hwpkit vs alternatives
 
 hwpkit vs pyhwp, pyhwpx & olefile ¶
-If you're trying to read, parse, or edit .hwp / .hwpx files in Python , these are the options. Here's how they actually differ.
+If you're trying to read, parse, or edit .hwp / .hwpx files in Python, these are the options. Here's how they actually differ.
 pyhwp
 pyhwpx
 olefile
@@ -221,9 +221,9 @@ Insert an image (seal / signature)
 ✅ (via Hancom)
 One API across .hwp and .hwpx
 Runs in CI / Linux / containers
-Use it when you need to read or edit HWP/HWPX anywhere — Linux servers, CI, containers, serverless — with no Hancom license and no Windows. It extracts clean text (great for RAG), fills forms, ticks checkboxes, and stamps seal/signature images, then writes a file Hancom opens cleanly. One API ( open_document ) covers both formats.
-The reference implementation for the binary HWP 5.0 record format and for semantic HWP → XML (OWPML) conversion . Read-oriented; it doesn't edit files in place or handle .hwpx . hwpkit learned the binary record format from reading its source — if you need a full structural HWP→XML conversion, reach for pyhwp .
-Automates the Hancom Office application over Windows COM. Extremely capable because it drives the real editor — but that's also the catch: it requires Windows and a Hancom installation , so it can't run on a Linux server, in CI, or in a container. Great for desktop RPA; wrong tool for a backend pipeline.
+Use it when you need to read or edit HWP/HWPX anywhere — Linux servers, CI, containers, serverless — with no Hancom license and no Windows. It extracts clean text (great for RAG), fills forms, ticks checkboxes, and stamps seal/signature images, then writes a file Hancom opens cleanly. One API ( open_document) covers both formats.
+The reference implementation for the binary HWP 5.0 record format and for semantic HWP → XML (OWPML) conversion. Read-oriented; it doesn't edit files in place or handle .hwpx. hwpkit learned the binary record format from reading its source — if you need a full structural HWP→XML conversion, reach for pyhwp.
+Automates the Hancom Office application over Windows COM. Extremely capable because it drives the real editor — but that's also the catch: it requires Windows and a Hancom installation, so it can't run on a Linux server, in CI, or in a container. Great for desktop RPA; wrong tool for a backend pipeline.
 A low-level MS-CFB container reader/writer. It can read raw HWP streams and rewrite a stream only if its byte length is unchanged — which it almost never is once you insert Korean text. hwpkit uses olefile on the read side and adds the full container rewrite on top.
 hwpkit is the only option that reads, edits, and stamps images into both .hwp and .hwpx in portable, pure Python — no Hancom, no Windows, no COM bridge. If your code runs anywhere other than a Windows desktop, that's the difference that matters.
 Get started →
@@ -233,10 +233,10 @@ Get started →
 Quickstart ¶
 Python 3.9+.
 pip install hwpkit # core: binary .hwp read + edit pip install hwpkit [ hwpx ] # + .hwpx (OWPML) support (adds lxml) pip install hwpkit [ image ] # + seal / signature insertion (adds Pillow) pip install hwpkit [ full ] # everything
-from hwpkit import extract_text_from_file text = extract_text_from_file ( "notice.hwpx" ) # .hwp or .hwpx, auto-detected
+from hwpkit import extract_text_from_file text = extract_text_from_file ( "notice.hwpx") # .hwp or .hwpx, auto-detected
 # from the shell — works on both formats hwpkit-text contract.hwp | llm "Summarize the key obligations in Korean"
 Extraction strips inline controls (tables, images, footnote refs, autonumbers, page-number controls, bookmarks) and returns clean, one-line-per-paragraph text — table-cell content included — ready for chunkers, embeddings, or any context window.
-from hwpkit import open_document doc = open_document ( "template.hwp" ) # or "template.hwpx" — auto-detected print ( doc . describe ()) # list paragraphs to find field indices doc . inject_text ( 24 , "홍길동" ) # fill an empty cell doc . swap_in_para_text ( 40 , "□ 석사" , "☑ 석사" ) # tick a checkbox doc . replace_text ( 75 , "2026. 05. 19." ) # overwrite a cell doc . save ( "out.hwp" )
+from hwpkit import open_document doc = open_document ( "template.hwp") # or "template.hwpx" — auto-detected print ( doc. describe ()) # list paragraphs to find field indices doc. inject_text ( 24, "홍길동") # fill an empty cell doc. swap_in_para_text ( 40, "□ 석사", "☑ 석사") # tick a checkbox doc. replace_text ( 75, "2026. 05. 19.") # overwrite a cell doc. save ( "out.hwp")
 Finding the right paragraph index
 doc.describe() prints one line per paragraph with a text preview, so you can spot which index maps to which form field. For binary .hwp you can also run hwpkit-inspect template.hwp from the shell.
 Method
@@ -249,19 +249,19 @@ replace_text(i, text)
 the paragraph has text you want to overwrite
 rewrites the whole paragraph
 swap_in_para_text(i, old, new)
-a substring swap (checkboxes □ → ☑ )
+a substring swap (checkboxes □ → ☑)
 replaces the first occurrence
-doc = open_document ( "form.hwp" ) # or .hwpx doc . place_image ( 42 , "seal.png" , width_mm = 30 ) # 30 mm wide, aspect preserved doc . save ( "out.hwp" )
+doc = open_document ( "form.hwp") # or .hwpx doc. place_image ( 42, "seal.png", width_mm = 30) # 30 mm wide, aspect preserved doc. save ( "out.hwp")
 width_mm sets the displayed width; omit it to use the image's native pixel size. Works for .hwp and .hwpx alike.
 The object API is a convenience layer — the original functional helpers are still fully supported:
-from hwpkit import fill_hwp , inject_text , swap_in_para_text , replace_text , place_image def edit ( records ): inject_text ( records , 24 , "홍길동" ) swap_in_para_text ( records , 40 , "□ 석사" , "☑ 석사" ) replace_text ( records , 75 , "2026. 05. 19." ) fill_hwp ( "template.hwp" , "out.hwp" , edit ) place_image ( "form.hwp" , "out.hwp" , "seal.png" , paragraph_index = 42 , width_mm = 30 )
-from hwpkit import fill_hwpx fill_hwpx ( "template.hwpx" , "out.hwpx" , lambda d : d . replace_text ( 12 , "홍길동" ))
+from hwpkit import fill_hwp, inject_text, swap_in_para_text, replace_text, place_image def edit ( records): inject_text ( records, 24, "홍길동") swap_in_para_text ( records, 40, "□ 석사", "☑ 석사") replace_text ( records, 75, "2026. 05. 19.") fill_hwp ( "template.hwp", "out.hwp", edit) place_image ( "form.hwp", "out.hwp", "seal.png", paragraph_index = 42, width_mm = 30)
+from hwpkit import fill_hwpx fill_hwpx ( "template.hwpx", "out.hwpx", lambda d: d. replace_text ( 12, "홍길동"))
 
 ## Blog
 
-한국의 공공기관, 대학, 법원, 그리고 대부분의 기업은 HWP (한글 워드 프로세서, 한컴오피스의 .hwp · .hwpx 형식)로 문서를 주고받습니다. 그런데 python-docx , pdfplumber , unstructured 같은 도구는 HWP를 읽지 못하고, 읽을 수 있는 pyhwpx 는 윈도우 + 한컴 설치 + COM 이 필요해 리눅스 서버나 CI, 컨테이너에서는 쓸 수 없습니다.
-이 글에서는 hwpkit 으로 .hwp 와 .hwpx 를 순수 파이썬으로 읽고, 텍스트를 추출하고, 편집하는 방법 을 정리합니다. 한컴이나 윈도우 없이 어디서든 동작합니다.
-Most Retrieval-Augmented Generation (RAG) tutorials assume your corpus is PDFs or Markdown. But if you're building AI over Korean enterprise or government data, your corpus is HWP — the .hwp / .hwpx formats from Hancom Office. And that's where pipelines quietly break: the standard ingestion stack ( pdfplumber , python-docx , unstructured ) can't read HWP at all, so the documents never make it into your vector store.
+한국의 공공기관, 대학, 법원, 그리고 대부분의 기업은 HWP (한글 워드 프로세서, 한컴오피스의 .hwp·.hwpx 형식)로 문서를 주고받습니다. 그런데 python-docx, pdfplumber, unstructured 같은 도구는 HWP를 읽지 못하고, 읽을 수 있는 pyhwpx는 윈도우 + 한컴 설치 + COM 이 필요해 리눅스 서버나 CI, 컨테이너에서는 쓸 수 없습니다.
+이 글에서는 hwpkit 으로 .hwp와 .hwpx를 순수 파이썬으로 읽고, 텍스트를 추출하고, 편집하는 방법 을 정리합니다. 한컴이나 윈도우 없이 어디서든 동작합니다.
+Most Retrieval-Augmented Generation (RAG) tutorials assume your corpus is PDFs or Markdown. But if you're building AI over Korean enterprise or government data, your corpus is HWP — the .hwp / .hwpx formats from Hancom Office. And that's where pipelines quietly break: the standard ingestion stack (pdfplumber, python-docx, unstructured) can't read HWP at all, so the documents never make it into your vector store.
 This guide walks through a complete RAG ingestion pipeline over Korean HWP documents in Python, using hwpkit as the extraction step — pure Python, no Hancom, no Windows.
 If you've ever tried to open a Korean .hwp file in Python, you already know the problem: python-docx doesn't touch it, pdfplumber is for PDFs, and unstructured skips it. HWP — 한글, the Hangul Word Processor format from Hancom Office — is the default document format across Korean government, universities, courts, and enterprises, yet almost no portable tooling reads it.
 This guide shows how to read, extract text from, and edit both .hwp and .hwpx files in pure Python using hwpkit — no Hancom installation and no Windows required, so it runs on a Linux server, in CI, or in a container.
@@ -269,45 +269,45 @@ This guide shows how to read, extract text from, and edit both .hwp and .hwpx fi
 ## 파이썬으로 HWP·HWPX 파일 읽기와 텍스트 추출하기
 
 파이썬으로 HWP·HWPX 파일 읽기와 텍스트 추출하기 ¶
-한국의 공공기관, 대학, 법원, 그리고 대부분의 기업은 HWP (한글 워드 프로세서, 한컴오피스의 .hwp · .hwpx 형식)로 문서를 주고받습니다. 그런데 python-docx , pdfplumber , unstructured 같은 도구는 HWP를 읽지 못하고, 읽을 수 있는 pyhwpx 는 윈도우 + 한컴 설치 + COM 이 필요해 리눅스 서버나 CI, 컨테이너에서는 쓸 수 없습니다.
-이 글에서는 hwpkit 으로 .hwp 와 .hwpx 를 순수 파이썬으로 읽고, 텍스트를 추출하고, 편집하는 방법 을 정리합니다. 한컴이나 윈도우 없이 어디서든 동작합니다.
-기본 설치는 olefile 만 필요하고, [full] 옵션이 .hwpx 용 lxml 과 이미지 삽입용 Pillow 를 추가합니다.
+한국의 공공기관, 대학, 법원, 그리고 대부분의 기업은 HWP (한글 워드 프로세서, 한컴오피스의 .hwp·.hwpx 형식)로 문서를 주고받습니다. 그런데 python-docx, pdfplumber, unstructured 같은 도구는 HWP를 읽지 못하고, 읽을 수 있는 pyhwpx는 윈도우 + 한컴 설치 + COM 이 필요해 리눅스 서버나 CI, 컨테이너에서는 쓸 수 없습니다.
+이 글에서는 hwpkit 으로 .hwp와 .hwpx를 순수 파이썬으로 읽고, 텍스트를 추출하고, 편집하는 방법 을 정리합니다. 한컴이나 윈도우 없이 어디서든 동작합니다.
+기본 설치는 olefile만 필요하고, [full] 옵션이 .hwpx용 lxml과 이미지 삽입용 Pillow를 추가합니다.
 가장 흔한 작업 — 한글 문서를 검색·색인·LLM 입력용 일반 텍스트로 바꾸기:
-from hwpkit import extract_text_from_file text = extract_text_from_file ( "계약서.hwp" ) # .hwpx도 동일하게 동작 print ( text )
-extract_text_from_file 은 확장자가 아니라 파일 내용으로 형식을 자동 판별 하므로, .hwp 와 .hwpx 가 섞인 폴더도 분기 없이 처리됩니다. 내부적으로 모든 구역(section)을 순회하며 표·이미지·각주·페이지번호 같은 인라인 컨트롤을 제거하고, 표 셀 내용을 포함한 문단 단위의 깔끔한 텍스트 를 돌려줍니다.
+from hwpkit import extract_text_from_file text = extract_text_from_file ( "계약서.hwp") # .hwpx도 동일하게 동작 print ( text)
+extract_text_from_file은 확장자가 아니라 파일 내용으로 형식을 자동 판별 하므로, .hwp와 .hwpx가 섞인 폴더도 분기 없이 처리됩니다. 내부적으로 모든 구역(section)을 순회하며 표·이미지·각주·페이지번호 같은 인라인 컨트롤을 제거하고, 표 셀 내용을 포함한 문단 단위의 깔끔한 텍스트 를 돌려줍니다.
 명령줄에서도 됩니다:
 hwpkit-text 계약서.hwp
 한국어 RAG 파이프라인 대부분이 빠뜨리는 전처리 단계가 바로 이것입니다. HWP 문서 보관소 전체를 벡터 DB에 색인하기:
-import glob from hwpkit import extract_text_from_file for path in glob . glob ( "corpus/**/*.hwp*" , recursive = True ): # .hwp + .hwpx text = extract_text_from_file ( path ) vector_db . add ( doc_id = path , content = text )
-hwpkit 은 LLM 의존성이 전혀 없습니다 — 어떤 청커·임베딩·컨텍스트에든 바로 넣을 수 있는 깨끗한 한국어 텍스트 소스입니다.
-읽기는 절반일 뿐입니다. 한국의 행정 업무는 .hwp 양식 (지원서, 결격사유 점검표, 점수표 등) 위에서 돌아갑니다. hwpkit 은 파일을 손상시키지 않고 편집하며, 두 형식 모두 동일한 객체 API 를 씁니다:
-from hwpkit import open_document doc = open_document ( "지원서.hwp" ) # 또는 "지원서.hwpx" print ( doc . describe ()) # 문단 인덱스로 필드 위치 찾기 doc . inject_text ( 24 , "홍길동" ) # 빈 칸 채우기 doc . swap_in_para_text ( 40 , "□ 동의" , "☑ 동의" ) # 체크박스 체크 doc . replace_text ( 75 , "2026. 05. 19." ) # 셀 내용 교체 doc . save ( "작성완료.hwp" )
+import glob from hwpkit import extract_text_from_file for path in glob. glob ( "corpus/**/*.hwp*", recursive = True): # .hwp + .hwpx text = extract_text_from_file ( path) vector_db. add ( doc_id = path, content = text)
+hwpkit은 LLM 의존성이 전혀 없습니다 — 어떤 청커·임베딩·컨텍스트에든 바로 넣을 수 있는 깨끗한 한국어 텍스트 소스입니다.
+읽기는 절반일 뿐입니다. 한국의 행정 업무는 .hwp 양식 (지원서, 결격사유 점검표, 점수표 등) 위에서 돌아갑니다. hwpkit은 파일을 손상시키지 않고 편집하며, 두 형식 모두 동일한 객체 API 를 씁니다:
+from hwpkit import open_document doc = open_document ( "지원서.hwp") # 또는 "지원서.hwpx" print ( doc. describe ()) # 문단 인덱스로 필드 위치 찾기 doc. inject_text ( 24, "홍길동") # 빈 칸 채우기 doc. swap_in_para_text ( 40, "□ 동의", "☑ 동의") # 체크박스 체크 doc. replace_text ( 75, "2026. 05. 19.") # 셀 내용 교체 doc. save ( "작성완료.hwp")
 양식에는 글자뿐 아니라 도장/직인/서명 이미지가 필요할 때가 많습니다:
-doc = open_document ( "계약서.hwp" ) doc . place_image ( 42 , "도장.png" , width_mm = 30 ) # 가로 30mm, 비율 유지 doc . save ( "날인완료.hwp" )
-pyhwpx 는 한컴오피스 앱을 COM으로 제어합니다. 강력하지만 윈도우와 한컴 설치가 필수 라 서버·CI·컨테이너에서는 못 씁니다. hwpkit 은 순수 파이썬이라 어디서든 동작합니다. ( pyhwp 는 바이너리 레코드 포맷과 HWP→XML 변환에 훌륭하지만 읽기 중심이고 .hwpx 는 다루지 않습니다.) 자세한 비교는 여기 에 있습니다.
-바이너리 .hwp 는 deflate로 압축된 레코드 스트림을 담은 MS-CFB 컨테이너입니다. 한글 텍스트를 넣는 순간 스트림 길이가 바뀌는데, 단순히 다시 쓰면 한컴이 열 때 검증하는 레드-블랙 트리 디렉터리 구조 가 깨지고, 문단별 레이아웃 캐시 를 제대로 무효화하지 않으면 글자가 한 줄에 뭉쳐 렌더링됩니다. hwpkit 은 이 두 가지를 모두 처리합니다. 더 깊이 보려면 gotchas 와 객체 모델 문서를 참고하세요.
-한국어 HWP·HWPX 문서를 파이썬에서 읽고, 추출하고, 편집해야 한다면 — RAG 파이프라인이든 양식 자동화든 일회성 마이그레이션이든 — hwpkit 이 순수 파이썬으로, 어떤 환경에서든 해결해 줍니다.
+doc = open_document ( "계약서.hwp") doc. place_image ( 42, "도장.png", width_mm = 30) # 가로 30mm, 비율 유지 doc. save ( "날인완료.hwp")
+pyhwpx는 한컴오피스 앱을 COM으로 제어합니다. 강력하지만 윈도우와 한컴 설치가 필수 라 서버·CI·컨테이너에서는 못 씁니다. hwpkit은 순수 파이썬이라 어디서든 동작합니다. (pyhwp는 바이너리 레코드 포맷과 HWP→XML 변환에 훌륭하지만 읽기 중심이고 .hwpx는 다루지 않습니다.) 자세한 비교는 여기 에 있습니다.
+바이너리 .hwp는 deflate로 압축된 레코드 스트림을 담은 MS-CFB 컨테이너입니다. 한글 텍스트를 넣는 순간 스트림 길이가 바뀌는데, 단순히 다시 쓰면 한컴이 열 때 검증하는 레드-블랙 트리 디렉터리 구조 가 깨지고, 문단별 레이아웃 캐시 를 제대로 무효화하지 않으면 글자가 한 줄에 뭉쳐 렌더링됩니다. hwpkit은 이 두 가지를 모두 처리합니다. 더 깊이 보려면 gotchas 와 객체 모델 문서를 참고하세요.
+한국어 HWP·HWPX 문서를 파이썬에서 읽고, 추출하고, 편집해야 한다면 — RAG 파이프라인이든 양식 자동화든 일회성 마이그레이션이든 — hwpkit이 순수 파이썬으로, 어떤 환경에서든 해결해 줍니다.
 - GitHub: github.com/psychofict/hwpkit
 - 문서: hwpkit.ebenworks.co
-hwpkit 이 아직 처리하지 못하는 형식이 있다면 이슈로 알려주세요 — 피드백이 로드맵을 만듭니다. 🙏
+hwpkit이 아직 처리하지 못하는 형식이 있다면 이슈로 알려주세요 — 피드백이 로드맵을 만듭니다. 🙏
 
 ## Building a RAG pipeline over Korean HWP documents
 
 Building a RAG pipeline over Korean HWP documents ¶
-Most Retrieval-Augmented Generation (RAG) tutorials assume your corpus is PDFs or Markdown. But if you're building AI over Korean enterprise or government data, your corpus is HWP — the .hwp / .hwpx formats from Hancom Office. And that's where pipelines quietly break: the standard ingestion stack ( pdfplumber , python-docx , unstructured ) can't read HWP at all, so the documents never make it into your vector store.
+Most Retrieval-Augmented Generation (RAG) tutorials assume your corpus is PDFs or Markdown. But if you're building AI over Korean enterprise or government data, your corpus is HWP — the .hwp / .hwpx formats from Hancom Office. And that's where pipelines quietly break: the standard ingestion stack (pdfplumber, python-docx, unstructured) can't read HWP at all, so the documents never make it into your vector store.
 This guide walks through a complete RAG ingestion pipeline over Korean HWP documents in Python, using hwpkit as the extraction step — pure Python, no Hancom, no Windows.
 HWP / HWPX → extract text (hwpkit) → chunk → embed → vector store → retrieve
 The only Korean-specific part is the first arrow. Everything after it is your normal RAG stack.
 pip install hwpkit [ full ] sentence-transformers
-extract_text_from_file reads both .hwp and .hwpx , auto-detecting the format, and returns clean paragraph text (table cells included, inline controls stripped):
-import glob from hwpkit import extract_text_from_file def load_corpus ( root : str ): for path in glob . glob ( f " { root } /**/*.hwp*" , recursive = True ): # .hwp + .hwpx try : text = extract_text_from_file ( path ) except Exception as e : print ( f "skip { path } : { e } " ) continue if text . strip (): yield path , text
+extract_text_from_file reads both .hwp and .hwpx, auto-detecting the format, and returns clean paragraph text (table cells included, inline controls stripped):
+import glob from hwpkit import extract_text_from_file def load_corpus ( root: str): for path in glob. glob ( f " { root } /**/*.hwp*", recursive = True): # .hwp + .hwpx try: text = extract_text_from_file ( path) except Exception as e: print ( f "skip { path }: { e } ") continue if text. strip (): yield path, text
 Korean text chunks well on paragraph boundaries (which hwpkit preserves as newlines), with a token/character cap per chunk and a little overlap:
-def chunk ( text : str , max_chars : int = 800 , overlap : int = 100 ): paras = [ p for p in text . split ( " \n " ) if p . strip ()] buf , out = "" , [] for p in paras : if len ( buf ) + len ( p ) > max_chars and buf : out . append ( buf ) buf = buf [ - overlap :] buf += ( " \n " if buf else "" ) + p if buf . strip (): out . append ( buf ) return out
+def chunk ( text: str, max_chars: int = 800, overlap: int = 100): paras = [ p for p in text. split ( " \n ") if p. strip ()] buf, out = "", [] for p in paras: if len ( buf) + len ( p) > max_chars and buf: out. append ( buf) buf = buf [ - overlap:] buf += ( " \n " if buf else "") + p if buf. strip (): out. append ( buf) return out
 Use a multilingual or Korean-tuned embedding model so Korean queries match Korean passages:
-from sentence_transformers import SentenceTransformer model = SentenceTransformer ( "intfloat/multilingual-e5-base" ) # handles Korean well def embed ( chunks : list [ str ]): # e5 models expect a "passage: " / "query: " prefix return model . encode ([ f "passage: { c } " for c in chunks ], normalize_embeddings = True )
+from sentence_transformers import SentenceTransformer model = SentenceTransformer ( "intfloat/multilingual-e5-base") # handles Korean well def embed ( chunks: list [ str ]): # e5 models expect a "passage: " / "query: " prefix return model. encode ([ f "passage: { c } " for c in chunks ], normalize_embeddings = True)
 Keep the source path and chunk index as metadata so answers can cite the original document:
-records = [] for path , text in load_corpus ( "corpus" ): chunks = chunk ( text ) vectors = embed ( chunks ) for i , ( c , v ) in enumerate ( zip ( chunks , vectors )): records . append ({ "id" : f " { path } # { i } " , "vector" : v , "text" : c , "metadata" : { "source" : path , "chunk" : i }, }) vector_db . upsert ( records ) # Qdrant / pgvector / Chroma / FAISS — your choice
-def search ( question : str , k : int = 5 ): qv = model . encode ( f "query: { question } " , normalize_embeddings = True ) hits = vector_db . query ( qv , top_k = k ) context = " \n\n " . join ( h [ "text" ] for h in hits ) sources = { h [ "metadata" ][ "source" ] for h in hits } return context , sources context , sources = search ( "계약 해지 조건이 어떻게 되나요?" ) # feed `context` + the question to your LLM; cite `sources`
+records = [] for path, text in load_corpus ( "corpus"): chunks = chunk ( text) vectors = embed ( chunks) for i, ( c, v) in enumerate ( zip ( chunks, vectors)): records. append ({ "id": f " { path } # { i } ", "vector": v, "text": c, "metadata": { "source": path, "chunk": i }, }) vector_db. upsert ( records) # Qdrant / pgvector / Chroma / FAISS — your choice
+def search ( question: str, k: int = 5): qv = model. encode ( f "query: { question } ", normalize_embeddings = True) hits = vector_db. query ( qv, top_k = k) context = " \n\n ". join ( h [ "text" ] for h in hits) sources = { h [ "metadata" ][ "source" ] for h in hits } return context, sources context, sources = search ( "계약 해지 조건이 어떻게 되나요?") # feed `context` + the question to your LLM; cite `sources`
 If your retrieval pipeline can't read HWP, it can't index Korean enterprise data — period. hwpkit is the missing ingestion step: a clean, dependency-light Korean-text source that drops into any RAG stack, on any platform, with no Hancom dependency. Pair it with a multilingual embedding model and you have a RAG system that actually covers the documents Korean organizations run on.
 See the quickstart for more, or how to read HWP files in Python for the extraction basics.
 - GitHub: github.com/psychofict/hwpkit
@@ -318,20 +318,20 @@ See the quickstart for more, or how to read HWP files in Python for the extracti
 Read and extract Korean HWP text in Python ¶
 If you've ever tried to open a Korean .hwp file in Python, you already know the problem: python-docx doesn't touch it, pdfplumber is for PDFs, and unstructured skips it. HWP — 한글, the Hangul Word Processor format from Hancom Office — is the default document format across Korean government, universities, courts, and enterprises, yet almost no portable tooling reads it.
 This guide shows how to read, extract text from, and edit both .hwp and .hwpx files in pure Python using hwpkit — no Hancom installation and no Windows required, so it runs on a Linux server, in CI, or in a container.
-The core install is just olefile ; the [full] extra adds lxml (for .hwpx ) and Pillow (for image insertion).
+The core install is just olefile; the [full] extra adds lxml (for .hwpx) and Pillow (for image insertion).
 The most common need — turning a Korean document into plain text for search, indexing, or an LLM:
-from hwpkit import extract_text_from_file text = extract_text_from_file ( "계약서.hwp" ) # works on .hwpx too print ( text )
+from hwpkit import extract_text_from_file text = extract_text_from_file ( "계약서.hwp") # works on .hwpx too print ( text)
 extract_text_from_file auto-detects the format by inspecting the container (not just the file extension), so a mixed folder of .hwp and .hwpx needs no branching. Behind the scenes it walks every section, decodes the text, and strips inline controls (tables, images, footnote markers, page-number fields, bookmarks) — returning clean, one-line-per-paragraph text with table-cell content included.
 From the command line:
 hwpkit-text contract.hwp
 This is exactly the preprocessing step most Korean retrieval pipelines are missing. Index a whole archive into a vector database:
-import glob from hwpkit import extract_text_from_file for path in glob . glob ( "corpus/**/*.hwp*" , recursive = True ): # .hwp and .hwpx text = extract_text_from_file ( path ) vector_db . add ( doc_id = path , content = text )
+import glob from hwpkit import extract_text_from_file for path in glob. glob ( "corpus/**/*.hwp*", recursive = True): # .hwp and .hwpx text = extract_text_from_file ( path) vector_db. add ( doc_id = path, content = text)
 hwpkit has no LLM dependencies — it's just a clean Korean-text source you can feed into any chunker, embedding model, or context window.
 Reading is only half of it. Korean offices live on .hwp forms — application forms, 결격사유 checklists, score sheets. hwpkit edits them without corrupting the file, using one object API for both formats:
-from hwpkit import open_document doc = open_document ( "지원서.hwp" ) # or "지원서.hwpx" print ( doc . describe ()) # list paragraphs to find fields doc . inject_text ( 24 , "홍길동" ) # fill an empty cell doc . swap_in_para_text ( 40 , "□ 동의" , "☑ 동의" ) # tick a checkbox doc . replace_text ( 75 , "2026. 05. 19." ) # overwrite a cell doc . save ( "작성완료.hwp" )
+from hwpkit import open_document doc = open_document ( "지원서.hwp") # or "지원서.hwpx" print ( doc. describe ()) # list paragraphs to find fields doc. inject_text ( 24, "홍길동") # fill an empty cell doc. swap_in_para_text ( 40, "□ 동의", "☑ 동의") # tick a checkbox doc. replace_text ( 75, "2026. 05. 19.") # overwrite a cell doc. save ( "작성완료.hwp")
 Forms often need a 도장/직인/서명 image, not just text:
-doc = open_document ( "계약서.hwp" ) doc . place_image ( 42 , "도장.png" , width_mm = 30 ) # 30 mm wide, aspect preserved doc . save ( "날인완료.hwp" )
-The other way to script HWP is pyhwpx , which drives the Hancom Office app over Windows COM. It's powerful — but it requires Windows and a Hancom installation , so it can't run on a Linux server, in CI, or in a container. hwpkit is pure Python and runs anywhere. ( pyhwp is excellent for the binary record format and HWP→XML conversion, but is read-oriented and doesn't handle .hwpx .) There's a full comparison here .
+doc = open_document ( "계약서.hwp") doc. place_image ( 42, "도장.png", width_mm = 30) # 30 mm wide, aspect preserved doc. save ( "날인완료.hwp")
+The other way to script HWP is pyhwpx, which drives the Hancom Office app over Windows COM. It's powerful — but it requires Windows and a Hancom installation, so it can't run on a Linux server, in CI, or in a container. hwpkit is pure Python and runs anywhere. (pyhwp is excellent for the binary record format and HWP→XML conversion, but is read-oriented and doesn't handle .hwpx.) There's a full comparison here.
 A binary .hwp is a Microsoft Compound File Binary (MS-CFB) container of deflate-compressed record streams. The moment you insert Korean text, a stream changes byte length — and a naive rewrite fails, because Hancom validates the red-black-tree directory structure on open and re-renders text from a cached per-paragraph layout you have to invalidate correctly. hwpkit handles both. If you're going deeper, the gotchas and the object model writeups cover the traps.
 If you need to read, extract, or edit Korean HWP/HWPX documents from Python — for a RAG pipeline, a form-automation job, or a one-off migration — hwpkit does it in pure Python on any platform.
 - GitHub: github.com/psychofict/hwpkit
@@ -340,9 +340,9 @@ Questions or a format edge case hwpkit doesn't handle yet? Open an issue — fee
 
 ## Tutorials
 
-한국의 공공기관, 대학, 법원, 그리고 대부분의 기업은 HWP (한글 워드 프로세서, 한컴오피스의 .hwp · .hwpx 형식)로 문서를 주고받습니다. 그런데 python-docx , pdfplumber , unstructured 같은 도구는 HWP를 읽지 못하고, 읽을 수 있는 pyhwpx 는 윈도우 + 한컴 설치 + COM 이 필요해 리눅스 서버나 CI, 컨테이너에서는 쓸 수 없습니다.
-이 글에서는 hwpkit 으로 .hwp 와 .hwpx 를 순수 파이썬으로 읽고, 텍스트를 추출하고, 편집하는 방법 을 정리합니다. 한컴이나 윈도우 없이 어디서든 동작합니다.
-Most Retrieval-Augmented Generation (RAG) tutorials assume your corpus is PDFs or Markdown. But if you're building AI over Korean enterprise or government data, your corpus is HWP — the .hwp / .hwpx formats from Hancom Office. And that's where pipelines quietly break: the standard ingestion stack ( pdfplumber , python-docx , unstructured ) can't read HWP at all, so the documents never make it into your vector store.
+한국의 공공기관, 대학, 법원, 그리고 대부분의 기업은 HWP (한글 워드 프로세서, 한컴오피스의 .hwp·.hwpx 형식)로 문서를 주고받습니다. 그런데 python-docx, pdfplumber, unstructured 같은 도구는 HWP를 읽지 못하고, 읽을 수 있는 pyhwpx는 윈도우 + 한컴 설치 + COM 이 필요해 리눅스 서버나 CI, 컨테이너에서는 쓸 수 없습니다.
+이 글에서는 hwpkit 으로 .hwp와 .hwpx를 순수 파이썬으로 읽고, 텍스트를 추출하고, 편집하는 방법 을 정리합니다. 한컴이나 윈도우 없이 어디서든 동작합니다.
+Most Retrieval-Augmented Generation (RAG) tutorials assume your corpus is PDFs or Markdown. But if you're building AI over Korean enterprise or government data, your corpus is HWP — the .hwp / .hwpx formats from Hancom Office. And that's where pipelines quietly break: the standard ingestion stack (pdfplumber, python-docx, unstructured) can't read HWP at all, so the documents never make it into your vector store.
 This guide walks through a complete RAG ingestion pipeline over Korean HWP documents in Python, using hwpkit as the extraction step — pure Python, no Hancom, no Windows.
 If you've ever tried to open a Korean .hwp file in Python, you already know the problem: python-docx doesn't touch it, pdfplumber is for PDFs, and unstructured skips it. HWP — 한글, the Hangul Word Processor format from Hancom Office — is the default document format across Korean government, universities, courts, and enterprises, yet almost no portable tooling reads it.
 This guide shows how to read, extract text from, and edit both .hwp and .hwpx files in pure Python using hwpkit — no Hancom installation and no Windows required, so it runs on a Linux server, in CI, or in a container.

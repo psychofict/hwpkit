@@ -191,7 +191,7 @@
         "description": "HWP 5.0 binary and HWPX XML are two serializations of one document model. How CharShape, BorderFill and HWPUNIT map between them.",
         "url": "https://hwpkit.ebenworks.co/OBJECT_MODEL/",
         "inLanguage": "en",
-        "dateModified": "2026-09-02",
+        "dateModified": "2026-12-21",
         "isPartOf": { "@id": "https://hwpkit.ebenworks.co/#library" },
         "author": { "@id": "https://ebenworks.co/#organization" },
         "publisher": { "@id": "https://ebenworks.co/#organization" }
@@ -918,8 +918,9 @@ MS-CFB container; HWPX writes the same model as OWPML XML inside a ZIP.</p>
 doesn't.</strong> If you understand the binary <code>CharShape</code> record, you already
 understand the HWPX <code>&lt;hh:charPr&gt;</code> element — they carry the same fields.
 Anything you learn fixing one side is a head start on the other.</p>
-<p>This doc is the Rosetta Stone. <code>hwpkit</code> ships binary editing today;
-HWPX support (planned) will reuse this mapping rather than relearn it.</p>
+<p>This doc is the Rosetta Stone. <code>hwpkit</code> edits both binary <code>.hwp</code> and
+XML-based <code>.hwpx</code> files, and this guide maps the records in one format
+to the corresponding elements in the other.</p>
 <h2 id="the-shared-unit-hwpunit-17200-inch">The shared unit: HWPUNIT = 1/7200 inch<a class="headerlink" href="#the-shared-unit-hwpunit-17200-inch" title="Permanent link">&para;</a></h2>
 <p>Both serializations measure geometry in <strong>HWPUNIT = 1/7200 inch</strong>
 (see <a href="../RECORD_FORMAT/">RECORD_FORMAT.md</a> — <code>PARA_LINE_SEG</code> is in
@@ -1001,7 +1002,7 @@ the HWPX namespaces <code>hh:</code> (head), <code>hp:</code> (paragraph), <code
 <td><strong>Layout cache</strong></td>
 <td><code>PARA_LINE_SEG</code> (<code>0x45</code>)</td>
 <td><code>&lt;hp:linesegarray&gt;</code>/<code>&lt;hp:lineseg&gt;</code></td>
-<td>Cached line metrics in <em>both</em>. Binary: zero it to force recompute (<a href="../GOTCHAS/#2-why-does-my-injected-text-render-as-a-smashed-single-line">GOTCHAS §2</a>). HWPX: builders usually omit it and let Hancom recompute.</td>
+<td>Cached line metrics in <em>both</em>. Binary: zero it to force recompute (<a href="../GOTCHAS/#2-why-does-my-injected-text-render-as-a-smashed-single-line">GOTCHAS §2</a>). HWPX: optional; builders usually omit it and <code>hwpkit</code> removes it from edited paragraphs so Hancom recomputes.</td>
 </tr>
 <tr>
 <td>Table</td>

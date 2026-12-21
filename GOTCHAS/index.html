@@ -191,7 +191,7 @@
         "description": "The four HWP 5.0 traps that cost a week each: an edited file opening as corrupted, the distribution flag, HWPUNIT arithmetic, control characters.",
         "url": "https://hwpkit.ebenworks.co/GOTCHAS/",
         "inLanguage": "en",
-        "dateModified": "2026-09-02",
+        "dateModified": "2026-12-21",
         "isPartOf": { "@id": "https://hwpkit.ebenworks.co/#library" },
         "author": { "@id": "https://ebenworks.co/#organization" },
         "publisher": { "@id": "https://ebenworks.co/#organization" }
@@ -931,6 +931,11 @@ from the file (not through olefile's parsed view) and preserve their
 in the output. The tree topology is already valid; reusing it
 sidesteps the comparison-rule trap entirely.</p>
 <p><code>hwpkit.cfb.load</code> / <code>hwpkit.cfb.dump</code> does this.</p>
+<p>One header field needs care too. Offset <code>0x28</code> holds the number of
+directory sectors, and MS-CFB requires it to be 0 for a version-3 file
+(512-byte sectors), which is what Hancom writes. Hancom and olefile
+ignore a non-zero value, but stricter readers such as kordoc treat the
+whole document as empty. <code>hwpkit.cfb.dump</code> writes 0 there.</p>
 <h2 id="2-why-does-my-injected-text-render-as-a-smashed-single-line">2. Why does my injected text render as a smashed single line?<a class="headerlink" href="#2-why-does-my-injected-text-render-as-a-smashed-single-line" title="Permanent link">&para;</a></h2>
 <p>You updated <code>PARA_HEADER.chars</code> and added or replaced <code>PARA_TEXT</code>, but
 didn't touch the <code>PARA_LINE_SEG</code> record (tag <code>0x45</code>). Hancom caches
@@ -967,11 +972,34 @@ line.</p>
 <p>The all-zero LineSeg is pyhwp's documented "dummy LineSeg" fallback
 (<code>hwp5/xmlmodel.py</code>, comment "더미 LineSeg를 만들어 준다"). Hancom
 treats it as a sentinel meaning "no cached layout, please recompute."</p>
-<p><code>hwpkit.records.inject_text</code> and <code>replace_text</code> already do this
+<p>Three details make the dummy work in viewers other than Hancom too:</p>
+<ul>
+<li><strong>Set the line count.</strong> <code>PARA_HEADER</code> stores how many LineSeg entries
+  follow (offset 16). Set it to 1 to match the single dummy entry.</li>
+<li><strong>Reset the rest of the cell.</strong> The paragraphs after the edited one in
+  the same table cell keep their cached vertical positions. Once the
+  edited text wraps onto more lines, viewers that trust those positions
+  (rhwp, for one) draw them on top of it, so their LineSegs get the dummy
+  as well.</li>
+<li><strong>Use one char shape.</strong> <code>PARA_CHAR_SHAPE</code> keys formatting runs to
+  character positions in the old text. Left alone, the runs paint the new
+  text with the old mix of sizes and styles. <code>replace_text</code> keeps the
+  first run for the whole paragraph, as Hancom does when you type over a
+  selection.</li>
+</ul>
+<p>Current rhwp (tested with 0.9.3) reads the all-zero LineSeg the way
+Hancom does and lays the paragraph out itself. Do not try to compute the
+line breaks instead: Hancom trusts a non-zero cache, so an estimate that
+differs from its own font metrics shows up in Hancom as wrong line
+breaks or overlapping text.</p>
+<p><code>hwpkit.records.inject_text</code> and <code>replace_text</code> already do all of this
 whenever the character count changes. Only when the count stays
 identical (e.g. a single-character checkbox swap <code>□</code> → <code>☑</code>) is it safe
 to leave the LineSeg untouched — and that's what <code>swap_in_para_text</code>
 relies on.</p>
+<p>HWPX has the same cache as <code>&lt;hp:linesegarray&gt;</code>. It is optional, so
+<code>hwpkit.hwpx</code> removes it from the edited paragraph and from the
+paragraphs after it in the same cell, and Hancom lays them out on open.</p>
 <h2 id="3-why-does-my-english-text-refuse-to-change-font-in-hancom">3. Why does my English text refuse to change font in Hancom?<a class="headerlink" href="#3-why-does-my-english-text-refuse-to-change-font-in-hancom" title="Permanent link">&para;</a></h2>
 <p>HWP's <code>CharShape</code> record (DocInfo tag <code>0x15</code>) has <strong>seven</strong> per-script
 font slots:</p>

@@ -33,5 +33,5 @@
       "answer": "hwpkit is the only option that reads, edits, and stamps images into both .hwp and .hwpx in portable, pure Python — no Hancom, no Windows, no COM bridge. olefile is a low-level MS-CFB container reader/writer: it can read raw HWP streams and rewrite a stream only if its byte length is unchanged, which it almost never is once you insert Korean text. If you need a full structural HWP→XML conversion, reach for pyhwp."
     }
   ],
-  "updated": "2026-10-06"
+  "updated": "2026-12-21"
 }

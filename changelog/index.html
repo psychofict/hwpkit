@@ -742,6 +742,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#102-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.0.2] — 2026-12-21
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.0.2] — 2026-12-21">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#101-2026-12-21" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -765,7 +804,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -832,7 +871,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -954,6 +993,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#102-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.0.2] — 2026-12-21
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.0.2] — 2026-12-21">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#101-2026-12-21" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -977,7 +1055,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1044,7 +1122,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1155,6 +1233,33 @@
 <p>All notable changes to <code>hwpkit</code> are documented here. The format is based
 on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this
 project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h2 id="102-2026-12-21">[1.0.2] — 2026-12-21<a class="headerlink" href="#102-2026-12-21" title="Permanent link">&para;</a></h2>
+<p>Fixes for edited files in readers other than Hancom. Fully compatible
+with 1.0.1.</p>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Saved <code>.hwp</code> files read in full everywhere.</strong> The container header
+  now stores 0 as the directory sector count, as MS-CFB requires for
+  version-3 files and as Hancom writes it. kordoc read the old value as
+  an empty document.</li>
+<li><strong><code>replace_text</code> keeps one format.</strong> The new text takes the formatting
+  of the paragraph's first run. The old runs were keyed to positions in
+  the old text and painted the new text with a mix of sizes and styles.</li>
+<li><strong>Edited table cells no longer overlap.</strong> The paragraphs after an
+  edited one in the same cell are laid out again too, so viewers that
+  trust cached positions (rhwp) no longer draw them over the new lines.
+  The paragraph header's line count now matches its single dummy line.</li>
+<li><strong>HWPX edits drop the stale layout cache.</strong> Editing a paragraph removes
+  its <code>&lt;hp:linesegarray&gt;</code>, and those of later paragraphs in the same
+  cell, so Hancom and rhwp lay the new text out instead of placing it on
+  the old lines.</li>
+</ul>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The format guides describe HWPX editing as shipped, and GOTCHAS covers
+  the header field and the layout details. <code>llms.txt</code> and <code>llms-full.txt</code>
+  are regenerated.</li>
+</ul>
 <h2 id="101-2026-12-21">[1.0.1] — 2026-12-21<a class="headerlink" href="#101-2026-12-21" title="Permanent link">&para;</a></h2>
 <p>Documentation and packaging. The library code is unchanged and fully
 compatible with 1.0.0.</p>
@@ -1165,7 +1270,7 @@ compatible with 1.0.0.</p>
   https://hwpkit.ebenworks.co/llms.txt and shipped in the source
   distribution with the MIT <code>LICENSE</code> and this changelog.</li>
 </ul>
-<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The documentation lives at https://hwpkit.ebenworks.co, with a
   quickstart, the API reference, format guides and a blog.</li>
@@ -1194,7 +1299,7 @@ Versioning: no breaking changes without a 2.0.</p>
 </ul>
 <h2 id="021-2026-06-09"><a href="https://github.com/psychofict/hwpkit/releases/tag/v0.2.1">0.2.1</a> — 2026-06-09<a class="headerlink" href="#021-2026-06-09" title="Permanent link">&para;</a></h2>
 <p>Docs &amp; discoverability — no code changes; fully compatible with 0.2.0.</p>
-<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Rewrote the README around both formats and the pure-Python / no-Hancom
   story, with a clearer feature comparison and use-case framing.</li>
