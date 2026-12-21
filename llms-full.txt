@@ -8,7 +8,7 @@ This file holds the full text of hwpkit (https://hwpkit.ebenworks.co), built fro
 Source: https://hwpkit.ebenworks.co/
 
 hwpkit
-hwpkit is a pure-Python library that reads, edits and extracts text from Korean HWP and HWPX files, the document formats of Hancom Office (한글). One API opens both the binary HWP 5.0 format and the XML-based HWPX (OWPML) format. It needs no Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to 3.13. It is MIT licensed and made by Ebenworks.
+hwpkit is a pure-Python library that reads, edits and extracts text from Korean HWP and HWPX files, the document formats of Hancom Office (한글). One API opens both the binary HWP 5.0 format and the XML-based HWPX (OWPML) format. It needs no Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to 3.15. It is MIT licensed and made by Ebenworks.
 Get started View on GitHub PyPI
 ### The problem it solves ¶
 Korean government, universities, courts, and most Korean enterprises run on HWP (한글, Hangul Word Processor), the .hwp and .hwpx formats from Hancom Office. The rest of the world's tooling (python-docx, pdfplumber, unstructured, LibreOffice) can't read them, and the few that try need a Windows box with Hancom installed driving it over COM.
@@ -46,7 +46,7 @@ open_document returns an HwpFile or HwpxFile depending on the file — both expo
 Which file formats does it support?
 Binary .hwp (HWP 5.0) and XML .hwpx (OWPML). open_document() hands you the same editor either way — you never branch on format. open_document returns an HwpFile or HwpxFile depending on the file — both expose the same methods.
 Do I need Hancom Office or Windows?
-No. It needs no Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to 3.13. Linux, macOS, Windows, containers, Lambda. No Hancom, no pywin32, no COM, no LibreOffice subprocess. Tools such as python-docx, pdfplumber, unstructured and LibreOffice can't read HWP files, and the few that try need a Windows box with Hancom installed driving it over COM. pyhwpx, by contrast, automates the Hancom Office application over Windows COM, so it requires Windows and a Hancom installation and can't run on a Linux server, in CI, or in a container.
+No. It needs no Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to 3.15. Linux, macOS, Windows, containers, Lambda. No Hancom, no pywin32, no COM, no LibreOffice subprocess. Tools such as python-docx, pdfplumber, unstructured and LibreOffice can't read HWP files, and the few that try need a Windows box with Hancom installed driving it over COM. pyhwpx, by contrast, automates the Hancom Office application over Windows COM, so it requires Windows and a Hancom installation and can't run on a Linux server, in CI, or in a container.
 How do I install it?
 pip install hwpkit[full]. The base install needs only olefile, and [full] adds both lxml and Pillow. Python 3.9+.
 What licence is it under, and is the API stable?
@@ -453,7 +453,17 @@ Source: https://hwpkit.ebenworks.co/changelog/
 
 Changelog ¶
 All notable changes to hwpkit are documented here. The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
-### [1.0.2] — 2026-12-21 ¶
+### 1.0.3 — 2026-12-21 ¶
+Python 3.14 and 3.15 support and a file-handle fix. Fully compatible with 1.0.2.
+### Fixed ¶
+- place_image closes the image file. The image was opened to read its size and left open, so on Windows the seal or signature file stayed locked after the call. HwpFile.place_image, HwpxFile.place_image and the file-to-file place_image now close it.
+- cfb.load closes the container on a damaged file. The handle is released when reading fails part-way, which matters in batch jobs that meet broken files.
+### Added ¶
+- Python 3.14 and 3.15 in the supported versions and the CI matrix. All 67 tests, including those on a real government form, pass on Python 3.9 to 3.15.
+### Changed ¶
+- Package metadata uses the SPDX licence form (license = "MIT" with license-files), which setuptools requires for builds after 18 February 2027. The build needs setuptools 77 or later.
+- CI checks that the sdist and wheel build and pass twine check, fails on any file left open, and runs on the current GitHub Actions releases.
+### 1.0.2 — 2026-12-21 ¶
 Fixes for edited files in readers other than Hancom. Fully compatible with 1.0.1.
 ### Fixed ¶
 - Saved .hwp files read in full everywhere. The container header now stores 0 as the directory sector count, as MS-CFB requires for version-3 files and as Hancom writes it. kordoc read the old value as an empty document.
@@ -462,7 +472,7 @@ Fixes for edited files in readers other than Hancom. Fully compatible with 1.0.1
 - HWPX edits drop the stale layout cache. Editing a paragraph removes its <hp:linesegarray>, and those of later paragraphs in the same cell, so Hancom and rhwp lay the new text out instead of placing it on the old lines.
 ### Changed ¶
 - The format guides describe HWPX editing as shipped, and GOTCHAS covers the header field and the layout details. llms.txt and llms-full.txt are regenerated.
-### [1.0.1] — 2026-12-21 ¶
+### 1.0.1 — 2026-12-21 ¶
 Documentation and packaging. The library code is unchanged and fully compatible with 1.0.0.
 ### Added ¶
 - llms.txt and llms-full.txt: plain-text guides to the whole documentation for AI coding assistants and answer engines, served at https://hwpkit.ebenworks.co/llms.txt and shipped in the source distribution with the MIT LICENSE and this changelog.

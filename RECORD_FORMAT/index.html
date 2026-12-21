@@ -191,7 +191,7 @@
         "description": "Working notes on the HWP 5.0 record-level binary format in the BodyText and DocInfo streams: tag ids, level nesting, and size encoding.",
         "url": "https://hwpkit.ebenworks.co/RECORD_FORMAT/",
         "inLanguage": "en",
-        "dateModified": "2026-09-02",
+        "dateModified": "2026-12-21",
         "isPartOf": { "@id": "https://hwpkit.ebenworks.co/#library" },
         "author": { "@id": "https://ebenworks.co/#organization" },
         "publisher": { "@id": "https://ebenworks.co/#organization" }
@@ -1291,7 +1291,7 @@ absent). See <a href="../GOTCHAS/#1-why-does-my-edited-hwp-open-as-corrupted">GO
   line/fill, 4 corner points (image rect, HWPUNIT), crop, inner margins,
   then the <strong><code>bin_id</code> (uint16) at offset 71</strong>, then bright/contrast/
   effect. Extents are pixels × 75 (see
-  <a href="../OBJECT_MODEL/#the-shared-unit-hwpunit--17200-inch">OBJECT_MODEL.md</a>).</li>
+  <a href="../OBJECT_MODEL/#the-shared-unit-hwpunit-17200-inch">OBJECT_MODEL.md</a>).</li>
 </ul>
 <p>So: register bytes (1+2), then anchor the GSO chain (3) in a target
 paragraph, with the picture record pointing back at the <code>bin_id</code>.</p>
