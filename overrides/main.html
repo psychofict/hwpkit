@@ -14,6 +14,14 @@
   gets most of the value with no new build dependency.
 #}
 
+{#- The home page's title is its headline, not the bare word "hwpkit": search results showed no hint
+    of what the library does (22 Dec 2026). Every other page keeps Material's own title. -#}
+{% block htmltitle %}
+  {%- if page and page.is_homepage %}
+  <title>{{ config.site_name }}: Fill and stamp HWP/HWPX forms in server-side Python</title>
+  {%- else %}{{ super() }}{% endif %}
+{% endblock %}
+
 {% block extrahead %}
   {{ super() }}
   {#- Motion is allowed: the home hero hides its filled values until the fill plays
@@ -31,7 +39,7 @@
 
   {#- The nav labels the home page "Home", and MkDocs prefers the nav label to the H1, so
       og:title, twitter:title and the schema headline all said "Home". The home page is
-      the product, so it carries the product name, the same as <title> and the H1. -#}
+      the product, so it carries the product name. -#}
   {%- set is_home = page and page.is_homepage -%}
   {%- set page_title = config.site_name if is_home else ((page.meta and page.meta.title) or page.title or config.site_name) -%}
   {%- set page_desc = (page.meta and page.meta.description) or config.site_description -%}
