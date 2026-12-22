@@ -1,0 +1,1317 @@
+/*
+  hwpkit.ebenworks.co: the site's own theme on top of MkDocs Material.
+
+  Reference: IBM Carbon (square corners, hairline rules, Plex Sans at weight 300 for display,
+  0.16px body tracking, surface steps instead of shadows), recoloured from the world of a
+  Korean government form: black ink on white paper, a form blue for links and the main
+  button, and seal vermilion only on the seal and on proof marks.
+
+  Light opens first and the switch offers Light and Dark only (fleet rule "Light theme is
+  the default"). Motion values come from the animate skill: transform, opacity and
+  clip-path only, and nothing moves under prefers-reduced-motion.
+*/
+
+:root {
+  --hk-ink: #13171f;
+  --hk-ink-2: #474e5c;
+  --hk-ink-3: #656c7b;
+  --hk-paper: #ffffff;
+  --hk-field: #f3f5f9;
+  --hk-field-2: #e7ebf2;
+  --hk-rule: #d5dae3;
+  --hk-rule-strong: #13171f;
+  --hk-blue: #1a49c9;
+  --hk-blue-press: #143a9f;
+  --hk-blue-wash: #e9effc;
+  --hk-seal: #c7301f;
+  --hk-dot: rgba(26, 73, 201, 0.2);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --hk-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "D2Coding", monospace;
+}
+
+/* ---------- Material palette, light ---------- */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--hk-paper);
+  --md-primary-fg-color--light: var(--hk-field);
+  --md-primary-fg-color--dark: var(--hk-field-2);
+  --md-primary-bg-color: var(--hk-ink);
+  --md-primary-bg-color--light: var(--hk-ink-2);
+  --md-accent-fg-color: var(--hk-blue-press);
+  --md-accent-fg-color--transparent: rgba(26, 73, 201, 0.1);
+  --md-default-fg-color: var(--hk-ink);
+  --md-default-fg-color--light: var(--hk-ink-2);
+  --md-default-fg-color--lighter: var(--hk-ink-3);
+  --md-default-fg-color--lightest: var(--hk-rule);
+  --md-default-bg-color: var(--hk-paper);
+  --md-typeset-color: var(--hk-ink);
+  --md-typeset-a-color: var(--hk-blue);
+  --md-code-bg-color: var(--hk-field);
+  --md-code-fg-color: var(--hk-ink);
+  --md-footer-bg-color: var(--hk-field);
+  --md-footer-bg-color--dark: var(--hk-paper);
+  --md-footer-fg-color: var(--hk-ink);
+  --md-footer-fg-color--light: var(--hk-ink-2);
+  --md-footer-fg-color--lighter: var(--hk-ink-3);
+}
+
+/* ---------- Material palette, dark (Dark is offered, never the default) ----------
+   Lighter on top: page #000000, raised surfaces #1C1C1E, pop-ups #3A3A3C. */
+[data-md-color-scheme="slate"] {
+  --hk-ink: #f2f4f8;
+  --hk-ink-2: #c3c9d4;
+  --hk-ink-3: #9aa1ae;
+  --hk-paper: #000000;
+  --hk-field: #1c1c1e;
+  --hk-field-2: #3a3a3c;
+  --hk-rule: #2f3136;
+  --hk-rule-strong: #f2f4f8;
+  --hk-blue: #8eaefc;
+  --hk-blue-press: #b4caff;
+  --hk-blue-wash: #16213d;
+  --hk-seal: #ff7a66;
+  --hk-dot: rgba(142, 174, 252, 0.16);
+
+  --md-hue: 225;
+  --md-primary-fg-color: var(--hk-paper);
+  --md-primary-fg-color--light: var(--hk-field);
+  --md-primary-fg-color--dark: var(--hk-field-2);
+  --md-primary-bg-color: var(--hk-ink);
+  --md-primary-bg-color--light: var(--hk-ink-2);
+  --md-accent-fg-color: var(--hk-blue-press);
+  --md-accent-fg-color--transparent: rgba(142, 174, 252, 0.12);
+  --md-default-fg-color: var(--hk-ink);
+  --md-default-fg-color--light: var(--hk-ink-2);
+  --md-default-fg-color--lighter: var(--hk-ink-3);
+  --md-default-fg-color--lightest: var(--hk-rule);
+  --md-default-bg-color: var(--hk-paper);
+  --md-typeset-color: var(--hk-ink);
+  --md-typeset-a-color: var(--hk-blue);
+  --md-code-bg-color: var(--hk-field);
+  --md-code-fg-color: var(--hk-ink);
+  --md-footer-bg-color: var(--hk-field);
+  --md-footer-bg-color--dark: var(--hk-paper);
+  --md-footer-fg-color: var(--hk-ink);
+  --md-footer-fg-color--light: var(--hk-ink-2);
+  --md-footer-fg-color--lighter: var(--hk-ink-3);
+}
+
+/* ---------- Site-wide: Carbon geometry ---------- */
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+.md-main {
+  overflow-x: clip;
+}
+
+/* Korean breaks between words, never inside one (keep-all changes only CJK text); a string
+   with no break point still wraps instead of overflowing. */
+.md-typeset {
+  font-size: 0.8rem;
+  letter-spacing: 0.16px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.md-typeset h1,
+.md-typeset h2 {
+  color: var(--hk-ink);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.md-typeset h3,
+.md-typeset h4 {
+  color: var(--hk-ink);
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.md-typeset p,
+.md-typeset li,
+.md-typeset figcaption {
+  text-wrap: pretty;
+}
+
+.md-typeset dt,
+.md-typeset summary,
+.hk-btn {
+  text-wrap: balance;
+}
+
+.md-typeset a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.md-typeset code,
+.md-typeset pre,
+.md-typeset pre > code,
+.md-typeset .admonition,
+.md-typeset details,
+.md-typeset .md-button,
+.md-typeset table:not([class]),
+.md-search__form,
+.md-search__output,
+.md-search-result__meta,
+.md-clipboard,
+.md-tooltip,
+.md-typeset .tabbed-set {
+  border-radius: 0;
+}
+
+.md-typeset pre > code {
+  border: 1px solid var(--hk-rule);
+}
+
+.md-typeset .admonition,
+.md-typeset details {
+  border-width: 0 0 0 2px;
+  box-shadow: none;
+}
+
+.md-typeset table:not([class]) {
+  border: 1px solid var(--hk-rule);
+  box-shadow: none;
+}
+
+.md-typeset .md-button {
+  border-width: 1px;
+  font-weight: 500;
+}
+
+/* Header: white bar with a hairline, the Carbon top nav */
+.md-header {
+  border-bottom: 1px solid var(--hk-rule);
+  box-shadow: none;
+}
+
+.md-header--shadow {
+  box-shadow: none;
+}
+
+.md-search__form {
+  background-color: var(--hk-field);
+}
+
+.md-search__form:hover {
+  background-color: var(--hk-field-2);
+}
+
+.md-search__input {
+  color: var(--hk-ink);
+}
+
+.md-search__input::placeholder,
+.md-search__icon {
+  color: var(--hk-ink-2);
+}
+
+[data-md-toggle="search"]:checked ~ .md-header .md-search__form {
+  background-color: var(--hk-paper);
+}
+
+/* Footer: light, with a ruled top edge (no dark band) */
+.md-footer {
+  border-top: 1px solid var(--hk-rule);
+}
+
+.md-footer-meta {
+  border-top: 1px solid var(--hk-rule);
+}
+
+.md-footer-meta.md-typeset a {
+  color: var(--hk-ink-2);
+}
+
+.md-footer-meta.md-typeset a:hover,
+.md-footer-meta.md-typeset a:focus-visible {
+  color: var(--hk-blue);
+}
+
+/* ========================================================================
+   Home page
+   ======================================================================== */
+
+.hk-home .md-content__inner {
+  margin-inline: 0.8rem;
+  padding-top: 0;
+}
+
+.hk-home .md-content__inner > :first-child {
+  margin-top: 0;
+}
+
+/* Every home section sits on a 12-column measure with 24px gutters. */
+.hk-section {
+  position: relative;
+  padding-block: 96px;
+}
+
+.hk-section > h2 {
+  margin: 0 0 16px;
+  font-size: clamp(30px, 1.6vw + 18px, 44px);
+  line-height: 1.15;
+  max-width: 22ch;
+}
+
+.md-typeset .hk-lead {
+  margin: 0 0 40px;
+  max-width: 62ch;
+  color: var(--hk-ink-2);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+/* The proof mark: a small square of seal vermilion that marks a checkable source. */
+.hk-mark::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  background: var(--hk-seal);
+  vertical-align: 1px;
+}
+
+/* ---------- Buttons ---------- */
+.hk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 32px 0 0;
+}
+
+.md-typeset .hk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--hk-ink);
+  color: var(--hk-ink);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.16px;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.md-typeset .hk-btn--primary {
+  background: var(--hk-blue);
+  border-color: var(--hk-blue);
+  color: #ffffff;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .hk-btn--primary {
+  color: #000000;
+}
+
+.md-typeset .hk-btn:active {
+  transform: scale(0.97);
+}
+
+.hk-btn__arrow {
+  display: inline-block;
+  transition: transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .md-typeset .hk-btn:hover {
+    background: var(--hk-field);
+    color: var(--hk-ink);
+  }
+
+  .md-typeset .hk-btn--primary:hover {
+    background: var(--hk-blue-press);
+    border-color: var(--hk-blue-press);
+    color: #ffffff;
+  }
+
+  [data-md-color-scheme="slate"] .md-typeset .hk-btn--primary:hover {
+    color: #000000;
+  }
+
+  .md-typeset .hk-btn:hover .hk-btn__arrow {
+    transform: translateX(3px);
+  }
+}
+
+.md-typeset .hk-btn:focus-visible {
+  outline: 2px solid var(--hk-blue);
+  outline-offset: 2px;
+}
+
+/* ---------- Hero ---------- */
+.hk-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  padding-block: 40px 0;
+  isolation: isolate;
+}
+
+/* The square-dot grid of the background kit, tinted form blue: the hero's paper. */
+.hk-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  background-color: var(--hk-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='11' y='11' width='2' height='2' fill='%231a49c9' fill-opacity='.2'/%3E%3C/svg%3E");
+  background-size: 24px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 70%, transparent 100%);
+}
+
+[data-md-color-scheme="slate"] .hk-hero::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='11' y='11' width='2' height='2' fill='%238eaefc' fill-opacity='.16'/%3E%3C/svg%3E");
+}
+
+.md-typeset .hk-hero h1 {
+  margin: 0;
+  color: var(--hk-ink);
+  font-size: clamp(36px, 2.6vw + 19px, 54px);
+  font-weight: 300;
+  letter-spacing: -0.022em;
+  line-height: 1.07;
+}
+
+.hk-hero__name {
+  display: block;
+  margin-bottom: 18px;
+  font-family: var(--hk-mono);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--hk-blue);
+}
+
+.md-typeset .hk-hero__sub {
+  margin: 24px 0 0;
+  max-width: 50ch;
+  color: var(--hk-ink-2);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.md-typeset .hk-hero__proof {
+  margin: 20px 0 0;
+  max-width: 54ch;
+  color: var(--hk-ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.hk-install {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  max-width: 420px;
+  padding: 0 0 0 14px;
+  border: 1px solid var(--hk-rule);
+  background: var(--hk-paper);
+  font-family: var(--hk-mono);
+  font-size: 14px;
+  color: var(--hk-ink);
+}
+
+.hk-install code {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  color: inherit;
+  font-size: inherit !important;
+}
+
+.hk-install__prompt {
+  color: var(--hk-ink-3);
+  user-select: none;
+}
+
+/* In the hero the install line sits under the two buttons and takes their combined width:
+   the grid is as wide as the button row, and the line stretches to it. */
+.hk-cta {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.hk-install--hero {
+  max-width: none;
+  margin-top: 12px;
+}
+
+/* 320px phones: the command stays on one line. */
+@media (max-width: 359px) {
+  .hk-install {
+    padding-left: 12px;
+    font-size: 13px;
+  }
+
+  .hk-install__prompt {
+    display: none;
+  }
+}
+
+.md-typeset .hk-install button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-left: 1px solid var(--hk-rule);
+  color: var(--hk-ink-2);
+  font: 500 13px/1 var(--md-text-font-family, sans-serif);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .md-typeset .hk-install button:hover {
+    background: var(--hk-field);
+    color: var(--hk-ink);
+  }
+}
+
+.md-typeset .hk-install button:focus-visible {
+  outline: 2px solid var(--hk-blue);
+  outline-offset: -2px;
+}
+
+/* The form sheet: the real file, rendered, in a double-ruled frame like a form's outer border. */
+.md-typeset .hk-sheet {
+  position: relative;
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+
+.hk-sheet__frame {
+  position: relative;
+  padding: 6px;
+  border: 1px solid var(--hk-rule-strong);
+  background: var(--hk-paper);
+}
+
+.hk-sheet__paper {
+  position: relative;
+  border: 1px solid var(--hk-rule-strong);
+  background: #ffffff;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.hk-sheet__paper > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hk-sheet .hk-unsigned,
+.hk-sheet .hk-cover,
+.hk-sheet .hk-seal {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  pointer-events: none;
+  display: none;
+}
+
+.hk-sheet .hk-cover {
+  height: var(--h);
+  background: #ffffff;
+}
+
+.hk-sheet .hk-unsigned,
+.hk-sheet .hk-seal {
+  height: auto;
+}
+
+/* Covers and the unsigned line exist only while the fill plays; the base image is the final
+   file. hk-motion is set in the page head when motion is allowed. If the page script never
+   takes over (is-armed), the covers time out after 8 s and the final file shows. */
+.hk-motion .hk-sheet:not(.is-settled) .hk-unsigned,
+.hk-motion .hk-sheet:not(.is-settled) .hk-cover,
+.hk-motion .hk-sheet:not(.is-settled) .hk-seal {
+  display: block;
+}
+
+.hk-motion .hk-sheet:not(.is-settled) .hk-seal {
+  opacity: 0;
+}
+
+.hk-motion .hk-sheet:not(.is-armed):not(.is-settled) .hk-unsigned,
+.hk-motion .hk-sheet:not(.is-armed):not(.is-settled) .hk-cover {
+  animation: hk-failsafe 1ms linear 8s forwards;
+}
+
+@keyframes hk-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+
+.md-typeset .hk-sheet figcaption {
+  margin: 14px 0 0;
+  font-style: normal;
+  text-align: left;
+  color: var(--hk-ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: 60ch;
+}
+
+/* The script that made the file. */
+/* Carbon's code snippet sits on its grey layer; here that also lifts the card off the white form. */
+.hk-code {
+  position: relative;
+  border: 1px solid var(--hk-rule-strong);
+  background: var(--hk-field);
+  font-family: var(--hk-mono);
+  font-size: 12.5px;
+  line-height: 20px;
+  color: var(--hk-ink);
+}
+
+.hk-code__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding-left: 14px;
+  border-bottom: 1px solid var(--hk-rule);
+  background: var(--hk-field);
+  font-size: 12.5px;
+}
+
+
+.md-typeset .hk-code__run {
+  align-self: stretch;
+  padding: 0 14px;
+  border-left: 1px solid var(--hk-rule);
+  color: var(--hk-blue);
+  font: 500 12.5px/1 var(--hk-mono);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .md-typeset .hk-code__run:hover {
+    background: var(--hk-field-2);
+  }
+}
+
+.md-typeset .hk-code__run:focus-visible {
+  outline: 2px solid var(--hk-blue);
+  outline-offset: -2px;
+}
+
+/* 12px of paper above and below; the view inside clips at line boundaries, so the window never
+   shows half a line at its top (hwpkit.js scrolls it by whole lines). */
+.hk-code__window {
+  padding-block: 12px;
+}
+
+.hk-code__view {
+  position: relative;
+  height: calc(24px * 8);
+  overflow: hidden;
+}
+
+.hk-code__lines {
+  counter-reset: hk-line;
+  transition: transform 220ms var(--ease-in-out);
+}
+
+/* Block lines with the number in the left gutter, so a wrapped line continues under its text. */
+.hk-line {
+  position: relative;
+  display: block;
+  padding: 2px 14px 2px 36px;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  border-left: 2px solid transparent;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+
+.hk-line::before {
+  counter-increment: hk-line;
+  content: counter(hk-line);
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 36px;
+  padding-right: 12px;
+  text-align: right;
+  color: var(--hk-ink-3);
+  user-select: none;
+}
+
+.hk-line.is-active {
+  background: var(--hk-blue-wash);
+  border-left-color: var(--hk-blue);
+}
+
+.hk-code .s {
+  color: var(--hk-blue);
+}
+
+.hk-code .k {
+  color: var(--hk-ink-2);
+}
+
+/* What the script is doing, in the card's title bar: running, then the saved file. */
+.md-typeset .hk-code__status {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 0;
+  overflow: hidden;
+  color: var(--hk-ink-2);
+  font-size: 12.5px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Hero layout, wide ----------
+   Copy and the script share the left six columns; the form takes the right six and runs past
+   the hero toward the next band. */
+@media (min-width: 960px) {
+  .hk-hero {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 0;
+    padding-top: 24px;
+  }
+
+  .hk-hero__copy {
+    grid-column: 1 / span 6;
+    grid-row: 1;
+    align-self: start;
+    padding-top: 8px;
+  }
+
+  .hk-hero .hk-code {
+    grid-column: 1 / span 6;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 32px;
+  }
+
+  .hk-sheet {
+    grid-column: 7 / span 6;
+    grid-row: 1 / span 3;
+    margin-right: -24px;
+    margin-bottom: -96px;
+    z-index: 1;
+  }
+
+  .hk-hero .hk-code__view {
+    height: calc(20px * 7);
+  }
+
+  .hk-hero .hk-line {
+    padding-block: 0;
+  }
+
+  .hk-hero .hk-line::before {
+    top: 0;
+  }
+}
+
+/* ---------- Stats ---------- */
+.hk-stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  border-top: 1px solid var(--hk-rule-strong);
+}
+
+.hk-stats > div {
+  padding: 24px 0 28px;
+  border-bottom: 1px solid var(--hk-rule);
+}
+
+[dir] .hk-stats dd {
+  margin: 0;
+  order: -1;
+  text-align: left;
+  font-size: clamp(56px, 4.4vw + 20px, 96px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.hk-stats dt {
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.hk-stats p {
+  margin: 8px 0 0;
+  color: var(--hk-ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: 40ch;
+}
+
+.hk-stats > div {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The all-time count leads: it is the headline proof, so it takes the largest size on the page. */
+[dir] .hk-stats > div:first-child dd {
+  font-size: clamp(80px, 9vw + 20px, 168px);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.hk-stats > div:first-child dt {
+  margin-top: 16px;
+  font-size: 20px;
+}
+
+@media (min-width: 760px) {
+  .hk-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hk-stats > div {
+    padding: 28px 24px 32px;
+    border-bottom: 0;
+    border-left: 1px solid var(--hk-rule);
+  }
+
+  .hk-stats > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* The figures sit on Carbon's grey section band, edge to edge. The shadow-and-clip pair makes the
+   band full width wherever the content column sits, with no 100vw arithmetic. */
+.hk-section--stats {
+  isolation: isolate;
+  margin-top: 48px;
+  padding-top: 72px;
+  border-top: 0;
+}
+
+.hk-section--stats::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--hk-field);
+  box-shadow: 0 0 0 100vmax var(--hk-field);
+  clip-path: inset(0 -100vmax);
+}
+
+@media (min-width: 960px) {
+  .hk-stats {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .hk-stats > div:first-child {
+    grid-column: 1 / span 6;
+  }
+
+  .hk-stats > div:nth-child(2) {
+    grid-column: 7 / span 3;
+  }
+
+  .hk-stats > div:nth-child(3) {
+    grid-column: 10 / span 3;
+  }
+}
+
+@media (max-width: 959px) {
+  .hk-section--stats {
+    margin-top: 32px;
+    padding-top: 56px;
+  }
+}
+
+/* ---------- The bill proof ---------- */
+.hk-proof {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--hk-rule-strong);
+}
+
+.hk-out {
+  padding: 24px;
+  min-width: 0;
+}
+
+.hk-out + .hk-out {
+  border-top: 1px solid var(--hk-rule-strong);
+}
+
+.hk-out__tool {
+  margin: 0;
+  font-family: var(--hk-mono);
+  font-size: 13px;
+  color: var(--hk-ink-2);
+}
+
+.hk-out__count {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin: 8px 0 20px;
+}
+
+.hk-out__count b {
+  font-size: clamp(96px, 6vw + 48px, 152px);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.hk-out--pdf .hk-out__count b {
+  color: var(--hk-ink-3);
+}
+
+.hk-out__count span {
+  font-size: 15px;
+  color: var(--hk-ink-2);
+  max-width: 18ch;
+  line-height: 1.4;
+}
+
+.md-typeset .hk-out__text {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--hk-rule);
+  background: var(--hk-field);
+  font-family: var(--hk-mono);
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--hk-ink);
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.md-typeset .hk-out__text + .hk-out__text {
+  margin-top: 8px;
+}
+
+.md-typeset .hk-out__text mark {
+  padding: 1px 2px;
+  background: var(--hk-blue-wash);
+  box-shadow: inset 0 -2px 0 var(--hk-blue);
+  color: inherit;
+}
+
+.hk-break {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 4px;
+  border: 1px solid var(--hk-blue);
+  color: var(--hk-blue);
+  font-size: 11px;
+  line-height: 16px;
+  vertical-align: 1px;
+}
+
+.hk-out__split {
+  color: var(--hk-ink);
+  box-shadow: inset 0 -2px 0 var(--hk-ink-3);
+}
+
+@media (min-width: 900px) {
+  .hk-proof {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hk-out {
+    padding: 32px;
+  }
+
+  .hk-out + .hk-out {
+    border-top: 0;
+    border-left: 1px solid var(--hk-rule-strong);
+  }
+}
+
+.md-typeset .hk-note {
+  margin: 24px 0 0;
+  max-width: 70ch;
+  color: var(--hk-ink-2);
+  font-size: 15px;
+}
+
+/* ---------- One API: the copy beside the code, then three ruled cells of a form ---------- */
+.hk-api {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.md-typeset .hk-api h2 {
+  margin: 0 0 16px;
+  font-size: clamp(30px, 1.6vw + 18px, 44px);
+  line-height: 1.15;
+}
+
+.md-typeset .hk-api .hk-lead {
+  margin-bottom: 24px;
+}
+
+.md-typeset .hk-api__code pre {
+  margin: 0;
+}
+
+/* The longest snippet line is 41 characters; on a phone it fits at 13px with 12px sides. */
+@media (max-width: 479px) {
+  .md-typeset .hk-api__code pre > code {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+}
+
+/* ul.hk-cells: Material's ".md-typeset ul:not([hidden])" sets display: flow-root at (0,2,1). */
+.md-typeset ul.hk-cells {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hk-rule-strong);
+}
+
+.md-typeset .hk-cells > li {
+  margin: 0;
+  padding: 24px 0 28px;
+  border-bottom: 1px solid var(--hk-rule);
+}
+
+.md-typeset .hk-cells h3 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.md-typeset .hk-cells p {
+  margin: 0;
+  color: var(--hk-ink-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+@media (min-width: 760px) {
+  .md-typeset ul.hk-cells {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .md-typeset .hk-cells > li {
+    padding: 28px 24px 32px;
+    border-bottom: 0;
+    border-left: 1px solid var(--hk-rule);
+  }
+
+  .md-typeset .hk-cells > li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (min-width: 960px) {
+  .hk-api {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .hk-api__copy {
+    grid-column: 1 / span 5;
+  }
+
+  .hk-api__code {
+    grid-column: 6 / span 7;
+  }
+}
+
+/* ---------- Register of projects ---------- */
+.md-typeset .hk-register {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hk-rule-strong);
+}
+
+.md-typeset .hk-register > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--hk-rule);
+}
+
+.md-typeset .hk-register h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.md-typeset .hk-register p {
+  margin: 6px 0 0;
+  color: var(--hk-ink-2);
+  font-size: 15px;
+  line-height: 1.55;
+  max-width: 68ch;
+}
+
+.md-typeset .hk-register .hk-src {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+@media (min-width: 900px) {
+  .md-typeset .hk-register > li {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(0, 3fr);
+    column-gap: 24px;
+    align-items: baseline;
+  }
+
+  .md-typeset .hk-register p {
+    margin: 0;
+  }
+
+  .md-typeset .hk-register .hk-src {
+    margin: 0;
+    justify-self: end;
+    text-align: right;
+  }
+}
+
+/* ---------- FAQ: ruled rows instead of boxed admonitions ---------- */
+.md-typeset .hk-faq details.faq-item {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--hk-rule);
+  background: none;
+  font-size: 16px;
+}
+
+.md-typeset .hk-faq details.faq-item:first-of-type {
+  border-top: 1px solid var(--hk-rule-strong);
+}
+
+.md-typeset .hk-faq details.faq-item > summary {
+  margin: 0;
+  padding: 20px 48px 20px 0;
+  background: none;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--hk-ink);
+}
+
+.md-typeset .hk-faq details.faq-item > summary::before {
+  display: none;
+}
+
+.md-typeset .hk-faq details.faq-item > summary::after {
+  top: 22px;
+  right: 4px;
+  color: var(--hk-blue);
+}
+
+.md-typeset .hk-faq details.faq-item > summary:focus-visible {
+  outline: 2px solid var(--hk-blue);
+  outline-offset: 2px;
+}
+
+.md-typeset .hk-faq details.faq-item > p {
+  margin: 0 0 24px;
+  max-width: 70ch;
+  color: var(--hk-ink-2);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ---------- Closing ---------- */
+.hk-close {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+
+.md-typeset .hk-close h2 {
+  margin: 0;
+  font-size: clamp(34px, 2.6vw + 16px, 56px);
+  line-height: 1.08;
+  max-width: 16ch;
+}
+
+.md-typeset .hk-next {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hk-rule-strong);
+}
+
+.md-typeset .hk-next li {
+  margin: 0;
+  border-bottom: 1px solid var(--hk-rule);
+}
+
+.md-typeset .hk-next a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  padding: 16px 0;
+  color: var(--hk-ink);
+  text-decoration: none;
+  transition: background-color 160ms var(--ease-out);
+}
+
+.md-typeset .hk-next a span {
+  grid-column: 1;
+  color: var(--hk-ink-2);
+  font-size: 14px;
+}
+
+.md-typeset .hk-next a b {
+  font-weight: 500;
+  font-size: 17px;
+}
+
+.md-typeset .hk-next a::after {
+  content: "→";
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--hk-blue);
+  transition: transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .md-typeset .hk-next a:hover {
+    background: var(--hk-field);
+  }
+
+  .md-typeset .hk-next a:hover::after {
+    transform: translateX(3px);
+  }
+}
+
+.md-typeset .hk-next a:focus-visible {
+  outline: 2px solid var(--hk-blue);
+  outline-offset: 2px;
+}
+
+@media (min-width: 960px) {
+  .hk-close {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .hk-close__copy {
+    grid-column: 1 / span 6;
+  }
+
+  .hk-next {
+    grid-column: 8 / span 5;
+  }
+}
+
+/* ---------- Scroll reveal: once, marketing sections only ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .hk-js .hk-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+  }
+
+  .hk-js .hk-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Phones: a narrower gutter, and the sheet sits under the copy. */
+@media (max-width: 959px) {
+  .hk-section {
+    padding-block: 64px;
+  }
+}
+
+@media (max-width: 759px) {
+  .hk-section {
+    padding-block: 48px;
+  }
+}
+
+@media (max-width: 959px) {
+
+  .hk-hero .hk-code {
+    margin-bottom: 8px;
+  }
+
+  .hk-hero__sub,
+  .md-typeset .hk-hero__sub {
+    font-size: 17px;
+  }
+}
+
+/* Material indents every list in .md-typeset under [dir=ltr] / [dir=rtl]; these lists carry their
+   own marks and sit flush with the section. */
+[dir] .md-typeset .hk-cells > li,
+[dir] .md-typeset .hk-register > li,
+[dir] .md-typeset .hk-next > li {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+[dir] .md-typeset .hk-cells,
+[dir] .md-typeset .hk-register,
+[dir] .md-typeset .hk-next {
+  margin-right: 0;
+  margin-left: 0;
+  list-style: none;
+}
+
+.hk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hk-close__copy .hk-lead {
+  margin: 20px 0 0;
+}

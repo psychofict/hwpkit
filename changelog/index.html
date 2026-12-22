@@ -47,13 +47,15 @@
       
         
         
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+        
+        <link rel="stylesheet" href="../assets/external/fonts.googleapis.com/css.804a7bde.css">
+        <style>:root{--md-text-font:"IBM Plex Sans";--md-code-font:"IBM Plex Mono"}</style>
       
     
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/hwpkit.css">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -61,23 +63,23 @@
 
     
     
-  
+  <script>if(window.matchMedia&&matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("hk-motion")</script>
   <link rel="apple-touch-icon" sizes="180x180" href="https://hwpkit.ebenworks.co/assets/images/apple-touch-icon.png">
   <meta name="naver-site-verification" content="c3c30017794b0d9b97b3b485cc72c1f329255ba4" /><meta property="og:type" content="website">
   <meta property="og:site_name" content="hwpkit">
   <meta property="og:title" content="Changelog · hwpkit">
   <meta property="og:description" content="Release history for hwpkit — every version, what changed in it, and which HWP and HWPX capabilities each one added.">
   <meta property="og:url" content="https://hwpkit.ebenworks.co/changelog/">
-  <meta property="og:image" content="https://hwpkit.ebenworks.co/assets/social-preview.png">
-  <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="hwpkit — read, edit and extract text from Korean HWP and HWPX files in pure Python">
+  <meta property="og:image" content="https://hwpkit.ebenworks.co/assets/og-2026-12-22-hwpkit.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="hwpkit: Fill and stamp HWP/HWPX forms in server-side Python, beside a Korean fire-service form that hwpkit filled in and stamped with a seal">
   <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Changelog">
   <meta name="twitter:description" content="Release history for hwpkit — every version, what changed in it, and which HWP and HWPX capabilities each one added.">
-  <meta name="twitter:image" content="https://hwpkit.ebenworks.co/assets/social-preview.png">
+  <meta name="twitter:image" content="https://hwpkit.ebenworks.co/assets/og-2026-12-22-hwpkit.jpg">
 
   <link rel="alternate" type="application/rss+xml" title="hwpkit" href="https://hwpkit.ebenworks.co/feed.xml">
   
@@ -209,7 +211,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -267,20 +269,20 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
   
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
   
@@ -742,6 +744,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#104-2026-12-22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.0.4 — 2026-12-22
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.0.4 — 2026-12-22">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#103-2026-12-21" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -776,7 +806,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -815,7 +845,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -854,7 +884,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_2" class="md-nav__link">
+  <a href="#changed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -921,7 +951,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_3" class="md-nav__link">
+  <a href="#changed_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1043,6 +1073,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#104-2026-12-22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.0.4 — 2026-12-22
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.0.4 — 2026-12-22">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#103-2026-12-21" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1077,7 +1135,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1116,7 +1174,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1155,7 +1213,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_2" class="md-nav__link">
+  <a href="#changed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1222,7 +1280,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_3" class="md-nav__link">
+  <a href="#changed_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1333,6 +1391,23 @@
 <p>All notable changes to <code>hwpkit</code> are documented here. The format is based
 on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this
 project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h2 id="104-2026-12-22"><a href="https://github.com/psychofict/hwpkit/releases/tag/v1.0.4">1.0.4</a> — 2026-12-22<a class="headerlink" href="#104-2026-12-22" title="Permanent link">&para;</a></h2>
+<p>A documentation release: the PyPI page and the docs site's home page are
+rewritten. The library code is unchanged and fully compatible with 1.0.3.</p>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>README and package summary.</strong> The PyPI page now opens with who uses
+  hwpkit (Refcheck's HWP manuscript uploads for four Korean academic
+  societies, and 2026BCMD's National Assembly bills), the download figures
+  with their sources, and one example each for extracting text and for
+  filling and stamping a form.</li>
+<li><strong>Docs home page redesign</strong> at hwpkit.ebenworks.co: a real fire-service
+  form filling field by field in step with the script that fills it,
+  download figures with sources, an HWP-against-PDF search comparison on a
+  National Assembly bill, the projects that use hwpkit, and an FAQ. The site
+  opens in its light theme with a Light/Dark switch, uses IBM Plex, and
+  ships a new link preview card.</li>
+</ul>
 <h2 id="103-2026-12-21"><a href="https://github.com/psychofict/hwpkit/releases/tag/v1.0.3">1.0.3</a> — 2026-12-21<a class="headerlink" href="#103-2026-12-21" title="Permanent link">&para;</a></h2>
 <p>Python 3.14 and 3.15 support and a file-handle fix. Fully compatible
 with 1.0.2.</p>
@@ -1352,7 +1427,7 @@ with 1.0.2.</p>
   67 tests, including those on a real government form, pass on Python 3.9
   to 3.15.</li>
 </ul>
-<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Package metadata uses the SPDX licence form (<code>license = "MIT"</code> with
   <code>license-files</code>), which setuptools requires for builds after
@@ -1381,7 +1456,7 @@ with 1.0.1.</p>
   cell, so Hancom and rhwp lay the new text out instead of placing it on
   the old lines.</li>
 </ul>
-<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The format guides describe HWPX editing as shipped, and GOTCHAS covers
   the header field and the layout details. <code>llms.txt</code> and <code>llms-full.txt</code>
@@ -1397,7 +1472,7 @@ compatible with 1.0.0.</p>
   https://hwpkit.ebenworks.co/llms.txt and shipped in the source
   distribution with the MIT <code>LICENSE</code> and this changelog.</li>
 </ul>
-<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
+<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The documentation lives at https://hwpkit.ebenworks.co, with a
   quickstart, the API reference, format guides and a blog.</li>
@@ -1426,7 +1501,7 @@ Versioning: no breaking changes without a 2.0.</p>
 </ul>
 <h2 id="021-2026-06-09"><a href="https://github.com/psychofict/hwpkit/releases/tag/v0.2.1">0.2.1</a> — 2026-06-09<a class="headerlink" href="#021-2026-06-09" title="Permanent link">&para;</a></h2>
 <p>Docs &amp; discoverability — no code changes; fully compatible with 0.2.0.</p>
-<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
+<h3 id="changed_4">Changed<a class="headerlink" href="#changed_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Rewrote the README around both formats and the pure-Python / no-Hancom
   story, with a clearer feature comparison and use-case framing.</li>
@@ -1614,6 +1689,8 @@ model, now documented in <a href="https://github.com/psychofict/hwpkit/blob/main
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/hwpkit.js"></script>
       
     
   </body>
