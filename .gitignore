@@ -23,3 +23,4 @@ tests/fixtures/*.hwpx
 *Recovery-Codes*
 *.pypirc
 .env
+.cache/

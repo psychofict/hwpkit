@@ -4,6 +4,25 @@ All notable changes to `hwpkit` are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] — 2026-12-22
+
+A documentation release: the PyPI page and the docs site's home page are
+rewritten. The library code is unchanged and fully compatible with 1.0.3.
+
+### Changed
+
+- **README and package summary.** The PyPI page now opens with who uses
+  hwpkit (Refcheck's HWP manuscript uploads for four Korean academic
+  societies, and 2026BCMD's National Assembly bills), the download figures
+  with their sources, and one example each for extracting text and for
+  filling and stamping a form.
+- **Docs home page redesign** at hwpkit.ebenworks.co: a real fire-service
+  form filling field by field in step with the script that fills it,
+  download figures with sources, an HWP-against-PDF search comparison on a
+  National Assembly bill, the projects that use hwpkit, and an FAQ. The site
+  opens in its light theme with a Light/Dark switch, uses IBM Plex, and
+  ships a new link preview card.
+
 ## [1.0.3] — 2026-12-21
 
 Python 3.14 and 3.15 support and a file-handle fix. Fully compatible
@@ -178,6 +197,7 @@ model, now documented in [docs/OBJECT_MODEL.md](https://github.com/psychofict/hw
   topology, per-script `CharShape` font control, and the `hwpkit-inspect`
   / `hwpkit-text` CLIs.
 
+[1.0.4]: https://github.com/psychofict/hwpkit/releases/tag/v1.0.4
 [1.0.3]: https://github.com/psychofict/hwpkit/releases/tag/v1.0.3
 [1.0.2]: https://github.com/psychofict/hwpkit/releases/tag/v1.0.2
 [1.0.1]: https://github.com/psychofict/hwpkit/releases/tag/v1.0.1

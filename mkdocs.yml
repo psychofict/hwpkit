@@ -31,21 +31,26 @@ theme:
   custom_dir: overrides
   # hwpkit's own mark (the document icon from assets/logo.jpeg), not Material's generic book.
   favicon: assets/images/favicon.png
+  # Light opens first, whatever the visitor's system setting (fleet rule "Light theme is the
+  # default"); the switch offers Light and Dark only. Colours are the site's own, set in
+  # docs/stylesheets/hwpkit.css.
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: indigo
-      accent: indigo
+    - scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
+        name: Switch to dark mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
         name: Switch to light mode
+  # IBM Plex (SIL Open Font License), served from this site by the privacy plugin below.
+  font:
+    text: IBM Plex Sans
+    code: IBM Plex Mono
   features:
     - navigation.sections
     - navigation.top
@@ -87,7 +92,20 @@ markdown_extensions:
   - pymdownx.snippets:
       base_path: ["."]
 
+extra_css:
+  - stylesheets/hwpkit.css
+
+extra_javascript:
+  - javascripts/hwpkit.js
+
 plugins:
+  # Downloads the Google Fonts files at build time so visitors' browsers never call Google.
+  # Only the font hosts: links and every other asset are left as written.
+  - privacy:
+      links: false
+      assets_include:
+        - fonts.googleapis.com/*
+        - fonts.gstatic.com/*
   - blog:
       blog_dir: blog
       post_url_format: "{slug}"

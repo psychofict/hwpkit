@@ -1,0 +1,9 @@
+{
+  "name": "hwpkit",
+  "hero": [
+    {"path": "docs/index.md", "between": ["<section class=\"hk-hero\"", "<section class=\"hk-section hk-section--stats"]},
+    "docs/assets/images/home/**"
+  ],
+  "og": ["docs/assets/og-*.jpg", {"path": "overrides/main.html", "scan": true}],
+  "pages": ["https://hwpkit.ebenworks.co/"]
+}

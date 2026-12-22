@@ -39,7 +39,7 @@ from .hwpx import extract_text_from_hwpx, is_hwpx, HwpxFile, fill_hwpx
 from .hwp import HwpFile, open_document
 from .picture import place_image, register_bindata
 
-__version__ = "1.0.3"
+__version__ = "1.0.4"
 
 __all__ = [
     "load",

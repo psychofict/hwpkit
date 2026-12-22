@@ -1,37 +1,37 @@
 {
   "faqs": [
     {
-      "question": "Which file formats does it support?",
-      "answer": "Binary .hwp (HWP 5.0) and XML .hwpx (OWPML). open_document() hands you the same editor either way — you never branch on format. open_document returns an HwpFile or HwpxFile depending on the file — both expose the same methods."
+      "question": "Who uses the library?",
+      "answer": "Refcheck extracts HWP manuscript text to check references for four Korean academic societies: 한국도서관·정보학회, 한국문헌정보학회, 한국비블리아학회 and 한국정보관리학회."
     },
     {
-      "question": "Do I need Hancom Office or Windows?",
-      "answer": "No. It needs no Hancom install, no Windows and no COM automation, and it runs on Python 3.9 to 3.15. Linux, macOS, Windows, containers, Lambda. No Hancom, no pywin32, no COM, no LibreOffice subprocess. Tools such as python-docx, pdfplumber, unstructured and LibreOffice can't read HWP files, and the few that try need a Windows box with Hancom installed driving it over COM. pyhwpx, by contrast, automates the Hancom Office application over Windows COM, so it requires Windows and a Hancom installation and can't run on a Linux server, in CI, or in a container."
+      "question": "Can I use the same Python API for HWP and HWPX?",
+      "answer": "open_document() returns an HwpFile or HwpxFile with identical methods, so code never branches on format."
     },
     {
-      "question": "How do I install it?",
-      "answer": "pip install hwpkit[full]. The base install needs only olefile, and [full] adds both lxml and Pillow. Python 3.9+."
+      "question": "What does the extractor return for RAG?",
+      "answer": "Extraction strips inline controls and returns one line per paragraph, including table-cell text. Local-RAG uses the extractor to load both formats for local retrieval."
     },
     {
-      "question": "What licence is it under, and is the API stable?",
-      "answer": "It is MIT licensed and made by Ebenworks. Use it anywhere, commercially or not. The public API is committed to Semantic Versioning: no breaking changes without a 2.0."
+      "question": "What keeps an edited binary HWP file readable?",
+      "answer": "Edited .hwp files open in Hancom Office: resized streams trigger directory-preserving container rewrites. Two other HWP readers, kordoc and rhwp, read them in full."
     },
     {
-      "question": "Can it fill forms and insert seals or signatures?",
-      "answer": "Fill government & university forms, tick checkboxes, rewrite cells — and the binary container is rebuilt while preserving the directory tree Hancom validates on open. Stamp a 도장/직인/서명 image into a form cell — into both .hwp and .hwpx."
+      "question": "Can I add a seal or signature image to a form?",
+      "answer": "place_image puts a seal (도장, 직인) or signature image into a form cell in either format, sized in millimetres."
     },
     {
-      "question": "Can I use it for RAG and LLM pipelines?",
-      "answer": "Clean Korean text out of any .hwp/.hwpx, ready to chunk and embed — the preprocessing step your retrieval pipeline was missing. Extraction strips inline controls (tables, images, footnote refs, autonumbers, page-number controls, bookmarks) and returns clean, one-line-per-paragraph text — table-cell content included — ready for chunkers, embeddings, or any context window."
+      "question": "What does the base install require?",
+      "answer": "The MIT-licensed pure Python base needs only olefile."
     },
     {
-      "question": "Why does my edited HWP open as \"corrupted\"?",
-      "answer": "You probably edited a BodyText/Section0 stream whose byte length changed, then wrote it back through a naive CFB writer. The fix: read the original 128-byte directory records straight from the file (not through olefile's parsed view) and preserve their sid_left, sid_right, sid_child, and color fields byte-for-byte in the output. The tree topology is already valid; reusing it sidesteps the comparison-rule trap entirely."
+      "question": "Which Python versions and platforms are supported?",
+      "answer": "Use Python 3.9–3.15 on Linux, macOS, Windows, or in containers."
     },
     {
-      "question": "How is it different from pyhwp, pyhwpx and olefile?",
-      "answer": "hwpkit is the only option that reads, edits, and stamps images into both .hwp and .hwpx in portable, pure Python — no Hancom, no Windows, no COM bridge. olefile is a low-level MS-CFB container reader/writer: it can read raw HWP streams and rewrite a stream only if its byte length is unchanged, which it almost never is once you insert Korean text. If you need a full structural HWP→XML conversion, reach for pyhwp."
+      "question": "Do I need to convert an HWP file to PDF before extracting text?",
+      "answer": "No PDF conversion is needed."
     }
   ],
-  "updated": "2026-12-21"
+  "updated": "2026-12-22"
 }

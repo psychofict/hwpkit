@@ -16,6 +16,9 @@
 
 {% block extrahead %}
   {{ super() }}
+  {#- Motion is allowed: the home hero hides its filled values until the fill plays
+      (docs/javascripts/hwpkit.js). Set here, before the first paint. -#}
+  <script>if(window.matchMedia&&matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("hk-motion")</script>
   <link rel="apple-touch-icon" sizes="180x180" href="{{ config.site_url }}assets/images/apple-touch-icon.png">
   {#- Naver Search Advisor ownership tag (Korea's main search engine), added 2026-10-12. #}
   <meta name="naver-site-verification" content="c3c30017794b0d9b97b3b485cc72c1f329255ba4" />
@@ -27,7 +30,8 @@
   {%- set page_title = config.site_name if is_home else ((page.meta and page.meta.title) or page.title or config.site_name) -%}
   {%- set page_desc = (page.meta and page.meta.description) or config.site_description -%}
   {%- set page_url = page.canonical_url if page else config.site_url -%}
-  {%- set card = config.site_url ~ 'assets/social-preview.png' -%}
+  {#- A redesigned home hero ships with a new, dated card (og-card.json, fleet rule of 18 Dec 2026). -#}
+  {%- set card = config.site_url ~ 'assets/og-2026-12-22-hwpkit.jpg' -%}
 
   <meta property="og:type" content="{% if page and page.meta and page.meta.date %}article{% else %}website{% endif %}">
   <meta property="og:site_name" content="{{ config.site_name }}">
@@ -35,9 +39,9 @@
   <meta property="og:description" content="{{ page_desc }}">
   <meta property="og:url" content="{{ page_url }}">
   <meta property="og:image" content="{{ card }}">
-  <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="hwpkit — read, edit and extract text from Korean HWP and HWPX files in pure Python">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="hwpkit: Fill and stamp HWP/HWPX forms in server-side Python, beside a Korean fire-service form that hwpkit filled in and stamped with a seal">
   <meta property="og:locale" content="{% if page and page.meta and page.meta.lang %}{{ page.meta.lang }}{% else %}en_US{% endif %}">
 
   <meta name="twitter:card" content="summary_large_image">
