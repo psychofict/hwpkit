@@ -15,6 +15,10 @@ on:
   release:
     types: [published]
 
+# The jobs only read the repository (zizmor, EBE-23920).
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build sdist and wheel
