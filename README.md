@@ -251,6 +251,14 @@ re-flows correctly.
 - [docs/GOTCHAS.md](https://github.com/psychofict/hwpkit/blob/main/docs/GOTCHAS.md): layout cache, 7-slot CharShape, RB-tree
   validation and image sizing.
 
+## Maintenance
+
+Ebenezer Tarubinga created and maintains hwpkit. Releases are published on PyPI, and the public API has followed semantic versioning since 1.0.0.
+
+GitHub Actions runs the tests on Python 3.9 to 3.15 on every push to `main` and on every pull request. Tests that need a real `.hwp` or `.hwpx` file run locally and are skipped in CI because real documents are not committed to the repository.
+
+For security issues, follow the repository's security policy and use GitHub private vulnerability reporting. For other document failures, open an issue and attach a synthetic `.hwp` or `.hwpx` file that shows the failure. Never attach a file with personal data.
+
 ## Contributing
 
 Issues, ideas and PRs welcome. If `hwpkit` helped you, a star on
