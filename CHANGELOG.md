@@ -11,17 +11,27 @@ rewritten. The library code is unchanged and fully compatible with 1.0.3.
 
 ### Changed
 
-- **README and package summary.** The PyPI page now opens with who uses
-  hwpkit (Refcheck's HWP manuscript uploads for four Korean academic
-  societies, and 2026BCMD's National Assembly bills), the download figures
-  with their sources, and one example each for extracting text and for
-  filling and stamping a form.
+- **README and package summary.** The PyPI page now opens with what hwpkit
+  does and who uses it (Refcheck's HWP manuscript uploads for four Korean
+  academic societies, and 2026BCMD's National Assembly bills), the download
+  figures with their sources, and one example each for extracting text and
+  for filling and stamping a form. Every code example fits a phone screen
+  without scrolling sideways. On GitHub the README opens with the docs
+  site's form-filling hero as an animated picture, followed by the download
+  figures and the HWP-against-PDF search panel, each with a phone layout.
 - **Docs home page redesign** at hwpkit.ebenworks.co: a real fire-service
   form filling field by field in step with the script that fills it,
   download figures with sources, an HWP-against-PDF search comparison on a
   National Assembly bill, the projects that use hwpkit, and an FAQ. The site
   opens in its light theme with a Light/Dark switch, uses IBM Plex, and
   ships a new link preview card.
+- **Comparison with pyhwp, pyhwpx and olefile**, in the README and on the
+  docs site, was checked against each project's PyPI page and
+  documentation on 22 December 2026, and the README names those sources
+  under the table. The first row now reads "No Hancom, no Windows", and
+  every pyhwpx feature that runs through Hancom says so. In the README the
+  table has two columns, what hwpkit does and which alternatives also can,
+  so it fits a phone screen.
 
 ## [1.0.3] — 2026-12-21
 

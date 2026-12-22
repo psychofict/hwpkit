@@ -44,6 +44,7 @@ hwpkit/
 docs/               MkDocs Material site (see "Docs site"); OBJECT_MODEL.md,
                     RECORD_FORMAT.md, GOTCHAS.md are the format references.
 tests/              pytest; some tests gate on local fixtures (see "Testing").
+tools/readme_art.py Draws the README pictures in assets/readme/ (see "README pictures").
 ```
 
 Two public API styles, both supported (do not break either):
@@ -154,6 +155,20 @@ CI (`ci.yml`) runs the test matrix (Python 3.9–3.15) on push/PR and installs
 and wheel and runs `twine check --strict`. `pyproject.toml` makes pytest fail on
 any `ResourceWarning`: a file left open stays locked on Windows. Dependabot
 proposes GitHub Actions updates once a month in one grouped pull request.
+
+## README pictures
+
+The README's hero, figures band and bill-test panel are SVG files in `assets/readme/`,
+each with a `-narrow` phone version chosen by `<picture>` below 640 px (PyPI strips
+`<source>` and shows the wide one). They are generated, never edited by hand:
+`tools/readme_art.py` reads the script lines, cover positions, seal and bill panel from
+`docs/index.md`, and the figures from its `FIGURES` list (LEDGER rows 11.127 to 11.129).
+Rerun it after any change to those parts of the docs home or to the ledger figures; its
+docstring names the fonts it needs. GitHub serves README images under
+`default-src 'none'`, so the files carry no fonts or links: text is drawn as outlines
+and the form pictures are embedded. The hero animation plays once (about 4.4 s) and
+opens on its final state under reduced motion. The README links images by absolute
+`raw.githubusercontent.com/.../main/` URLs so PyPI shows them too.
 
 ## Docs site
 

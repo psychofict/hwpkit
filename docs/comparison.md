@@ -10,13 +10,13 @@ these are the options. Here's how they actually differ.
 
 |  | `pyhwp` | `pyhwpx` | `olefile` | **`hwpkit`** |
 |---|:---:|:---:|:---:|:---:|
-| Pure Python (no Hancom / no Windows) | ✅ | ❌ *(needs Hancom + COM)* | ✅ | ✅ |
-| Extract text — `.hwp` | ✅ | ✅ | ❌ | ✅ |
-| Extract text — `.hwpx` | ❌ | ✅ | ❌ | ✅ |
+| No Hancom, no Windows | ✅ | ❌ *(needs Hancom + COM)* | ✅ | ✅ |
+| Extract text — `.hwp` | ✅ | ✅ *(via Hancom)* | ❌ | ✅ |
+| Extract text — `.hwpx` | ❌ | ✅ *(via Hancom)* | ❌ | ✅ |
 | Edit text without corrupting the file | ❌ | ✅ *(via Hancom)* | ❌ | ✅ |
 | Rewrite a stream that grew / shrank | ❌ | n/a | ❌ | ✅ |
 | Insert an image (seal / signature) | ❌ | ✅ *(via Hancom)* | ❌ | ✅ |
-| One API across `.hwp` **and** `.hwpx` | ❌ | ✅ | ❌ | ✅ |
+| One API across `.hwp` **and** `.hwpx` | ❌ | ✅ *(via Hancom)* | ❌ | ✅ |
 | Runs in CI / Linux / containers | ✅ | ❌ | ✅ | ✅ |
 
 ## When to use which

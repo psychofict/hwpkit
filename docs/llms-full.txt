@@ -463,6 +463,12 @@ Source: https://hwpkit.ebenworks.co/changelog/
 
 Changelog ¶
 All notable changes to hwpkit are documented here. The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
+### 1.0.4 — 2026-12-22 ¶
+A documentation release: the PyPI page and the docs site's home page are rewritten. The library code is unchanged and fully compatible with 1.0.3.
+### Changed ¶
+- README and package summary. The PyPI page now opens with what hwpkit does and who uses it (Refcheck's HWP manuscript uploads for four Korean academic societies, and 2026BCMD's National Assembly bills), the download figures with their sources, and one example each for extracting text and for filling and stamping a form. Every code example fits a phone screen without scrolling sideways. On GitHub the README opens with the docs site's form-filling hero as an animated picture, followed by the download figures and the HWP-against-PDF search panel, each with a phone layout.
+- Docs home page redesign at hwpkit.ebenworks.co: a real fire-service form filling field by field in step with the script that fills it, download figures with sources, an HWP-against-PDF search comparison on a National Assembly bill, the projects that use hwpkit, and an FAQ. The site opens in its light theme with a Light/Dark switch, uses IBM Plex, and ships a new link preview card.
+- Comparison with pyhwp, pyhwpx and olefile, in the README and on the docs site, was checked against each project's PyPI page and documentation on 22 December 2026, and the README names those sources under the table. The first row now reads "No Hancom, no Windows", and every pyhwpx feature that runs through Hancom says so. In the README the table has two columns, what hwpkit does and which alternatives also can, so it fits a phone screen.
 ### 1.0.3 — 2026-12-21 ¶
 Python 3.14 and 3.15 support and a file-handle fix. Fully compatible with 1.0.2.
 ### Fixed ¶
@@ -536,10 +542,12 @@ pyhwp
 pyhwpx
 olefile
 hwpkit
-Pure Python (no Hancom / no Windows)
+No Hancom, no Windows
 ❌ (needs Hancom + COM)
 Extract text — .hwp
+✅ (via Hancom)
 Extract text — .hwpx
+✅ (via Hancom)
 Edit text without corrupting the file
 ✅ (via Hancom)
 Rewrite a stream that grew / shrank
@@ -547,6 +555,7 @@ n/a
 Insert an image (seal / signature)
 ✅ (via Hancom)
 One API across .hwp and .hwpx
+✅ (via Hancom)
 Runs in CI / Linux / containers
 ### When to use which ¶
 ### hwpkit ¶

@@ -1,37 +1,31 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/psychofict/hwpkit/main/assets/logo.jpeg" alt="hwpkit: read, edit and extract text from Korean HWP and HWPX documents in pure Python" width="320">
+<p><a href="https://hwpkit.ebenworks.co/">
+  <picture>
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/psychofict/hwpkit/main/assets/readme/hero-narrow.svg">
+    <img src="https://raw.githubusercontent.com/psychofict/hwpkit/main/assets/readme/hero.svg" width="100%" alt="hwpkit: Fill and stamp HWP/HWPX forms in server-side Python. Beside the script that fills it, the fire-service form 별지 제11호서식 with its fields filled in and a red seal stamped beside the signature.">
+  </picture>
+</a></p>
+
+<p>
+  <a href="https://pypi.org/project/hwpkit/"><img src="https://img.shields.io/pypi/v/hwpkit?style=flat-square&label=PyPI&labelColor=e7ebf2&color=1a49c9" alt="PyPI version"></a>
+  <a href="https://pypi.org/project/hwpkit/"><img src="https://img.shields.io/badge/Python-3.9%E2%80%933.15-1a49c9?style=flat-square&labelColor=e7ebf2" alt="Python 3.9 to 3.15"></a>
+  <a href="https://github.com/psychofict/hwpkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/psychofict/hwpkit/ci.yml?branch=main&style=flat-square&label=CI&labelColor=e7ebf2" alt="CI status"></a>
+  <a href="https://github.com/psychofict/hwpkit/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-1a49c9?style=flat-square&labelColor=e7ebf2" alt="License: MIT"></a>
 </p>
 
-<h1 align="center">hwpkit</h1>
+[Documentation](https://hwpkit.ebenworks.co/) · [PyPI](https://pypi.org/project/hwpkit/) · [Changelog](https://github.com/psychofict/hwpkit/blob/main/CHANGELOG.md)
 
-<p align="center">
-  <a href="https://pypi.org/project/hwpkit/"><img src="https://img.shields.io/pypi/v/hwpkit.svg" alt="PyPI"></a>
-  <a href="https://pypi.org/project/hwpkit/"><img src="https://img.shields.io/pypi/pyversions/hwpkit.svg" alt="Python versions"></a>
-  <a href="https://github.com/psychofict/hwpkit/actions/workflows/ci.yml"><img src="https://github.com/psychofict/hwpkit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://hwpkit.ebenworks.co/"><img src="https://img.shields.io/badge/docs-hwpkit.ebenworks.co-1A6FC4.svg" alt="Documentation"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
-</p>
+`hwpkit` is a pure Python library that reads, edits and extracts text from Korean HWP and HWPX documents created with Hancom Office (한글).
 
-<p align="center">
-  <b><a href="https://hwpkit.ebenworks.co/">Documentation</a></b> ·
-  <a href="https://pypi.org/project/hwpkit/">PyPI</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
-</p>
+Four Korean academic societies use [Refcheck](https://refcheck.kr/) for `hwpkit`-powered HWP manuscript uploads. 2026BCMD uses `hwpkit` to make bills from South Korea's National Assembly searchable.
 
----
+<picture>
+  <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/psychofict/hwpkit/main/assets/readme/figures-narrow.svg">
+  <img src="https://raw.githubusercontent.com/psychofict/hwpkit/main/assets/readme/figures.svg" width="100%" alt="58,830 downloads from PyPI, all time. 75% of downloads came from South Korea, with downloads there every day for 181 days.">
+</picture>
 
-**hwpkit powers HWP manuscript uploads for four Korean academic societies** through
-[Refcheck](https://refcheck.kr/). It also **makes bills from South Korea's National Assembly searchable in 2026BCMD**.
+<sub>All-time downloads: pepy.tech, read 21 December 2026. South Korean share and days: ClickPy (ClickHouse's public PyPI dataset), downloads made with pip and uv from 23 June to 20 December 2026.</sub>
 
-`hwpkit` reads, edits and extracts text from Korean HWP and HWPX documents
-from Hancom Office (한글), in pure Python.
-
-**Download record**
-
-- 58,830 downloads from PyPI, all time, pepy.tech, read 21 December 2026.
-- 75% of downloads came from South Korea, with downloads there every day for 181 days. Source: ClickPy (ClickHouse's public PyPI dataset), downloads made with pip and uv from 23 June to 20 December 2026.
-
-**Extract text from your own document in one Python call.** No PDF conversion,
+Extract text from your own document in one Python call. No PDF conversion,
 Hancom Office installation, Windows machine or COM automation required.
 
 ```bash
@@ -39,8 +33,16 @@ pip install hwpkit[full]
 ```
 
 ```python
-from hwpkit import extract_text_from_file
-print(extract_text_from_file("계약서.hwp"))      # …or .hwpx — auto-detected
+from hwpkit import (
+    extract_text_from_file,
+)
+
+# …or .hwpx, auto-detected
+print(
+    extract_text_from_file(
+        "계약서.hwp"
+    )
+)
 ```
 
 ## Why hwpkit
@@ -62,10 +64,20 @@ print(extract_text_from_file("계약서.hwp"))      # …or .hwpx — auto-detec
 Python 3.9+.
 
 ```bash
-pip install hwpkit            # core: binary .hwp read + edit
-pip install hwpkit[hwpx]      # + .hwpx (OWPML) support  (adds lxml)
-pip install hwpkit[image]     # + seal / signature insertion  (adds Pillow)
-pip install hwpkit[full]      # everything
+# core: binary .hwp
+# read + edit
+pip install hwpkit
+
+# + .hwpx (OWPML) support
+# (adds lxml)
+pip install hwpkit[hwpx]
+
+# + seal / signature
+# insertion (adds Pillow)
+pip install hwpkit[image]
+
+# everything
+pip install hwpkit[full]
 ```
 
 ## Quickstart
@@ -73,27 +85,62 @@ pip install hwpkit[full]      # everything
 **Extract text from HWP or HWPX for RAG, search, or an LLM:**
 
 ```python
-from hwpkit import extract_text_from_file
+from hwpkit import (
+    extract_text_from_file,
+)
 
-text = extract_text_from_file("notice.hwpx")   # .hwp or .hwpx, auto-detected
+# .hwp or .hwpx,
+# auto-detected
+text = extract_text_from_file(
+    "notice.hwpx"
+)
 ```
 
 ```bash
-# from the shell — works on both formats
-hwpkit-text contract.hwp | llm "Summarize the key obligations in Korean"
+# from the shell: works on
+# both formats
+hwpkit-text contract.hwp |
+  llm "Summarize the key
+  obligations in Korean"
 ```
 
 **Fill a form, tick a checkbox and stamp a seal with one API in either format:**
 
 ```python
-from hwpkit import open_document
+from hwpkit import (
+    open_document,
+)
 
-doc = open_document("template.hwp")            # or "template.hwpx" — auto-detected
-print(doc.describe())                           # list paragraphs to find field indices
-doc.inject_text(24, "홍길동")                    # fill an empty cell
-doc.swap_in_para_text(40, "□ 석사", "☑ 석사")    # tick a checkbox
-doc.replace_text(75, "2026. 05. 19.")           # overwrite a cell
-doc.place_image(42, "seal.png", width_mm=30)    # stamp a 도장 / signature
+# or "template.hwpx",
+# auto-detected
+doc = open_document(
+    "template.hwp"
+)
+
+# list paragraphs to find
+# field indices
+print(doc.describe())
+
+# fill an empty cell
+doc.inject_text(24, "홍길동")
+
+# tick a checkbox
+doc.swap_in_para_text(
+    40, "□ 석사", "☑ 석사"
+)
+
+# overwrite a cell
+doc.replace_text(
+    75, "2026. 05. 19."
+)
+
+# stamp a 도장 / signature
+doc.place_image(
+    42,
+    "seal.png",
+    width_mm=30,
+)
+
 doc.save("out.hwp")
 ```
 
@@ -107,7 +154,9 @@ Prefer plain functions? The originals are still there:
 **Find which paragraph is which field:**
 
 ```bash
-hwpkit-inspect template.hwp        # one line per record, with a text preview
+# one line per record,
+# with a text preview
+hwpkit-inspect template.hwp
 ```
 
 ## Built for Korean RAG & LLM pipelines
@@ -117,10 +166,26 @@ text without requiring an LLM SDK:
 
 ```python
 import glob
-from hwpkit import extract_text_from_file
+from hwpkit import (
+    extract_text_from_file,
+)
 
-for path in glob.glob("corpus/**/*.hwp*", recursive=True):   # .hwp and .hwpx
-    vector_db.add(doc_id=path, content=extract_text_from_file(path))
+# .hwp and .hwpx
+paths = glob.glob(
+    "corpus/**/*.hwp*",
+    recursive=True,
+)
+texts = map(
+    extract_text_from_file,
+    paths,
+)
+for path, text in zip(
+    paths, texts
+):
+    vector_db.add(
+        doc_id=path,
+        content=text,
+    )
 ```
 
 Extraction strips inline controls (tables, images, footnote refs,
@@ -147,18 +212,25 @@ two matches. Across all ten bills (899 PDF pages), hwpkit recovered every
 title and bill number and matched the cleaned PDFs' per-bill article-number
 counts, totaling 3,202 occurrences.
 
+<picture>
+  <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/psychofict/hwpkit/main/assets/readme/proof-narrow.svg">
+  <img src="https://raw.githubusercontent.com/psychofict/hwpkit/main/assets/readme/proof.svg" width="100%" alt="Bill 2214887: the extracted HWP text has 2 matches for 제16조의2. Raw pypdf output for the PDF copy has 0, because a line break and a page break split the article number.">
+</picture>
+
 ## hwpkit vs the alternatives
 
-|  | `pyhwp` | `pyhwpx` | `olefile` | **`hwpkit`** |
-|---|:---:|:---:|:---:|:---:|
-| Pure Python (no Hancom / no Windows) | ✅ | ❌ *(needs Hancom + COM)* | ✅ | ✅ |
-| Extract text from `.hwp` | ✅ | ✅ | ❌ | ✅ |
-| Extract text from `.hwpx` | ❌ | ✅ | ❌ | ✅ |
-| Edit text without corrupting the file | ❌ | ✅ *(via Hancom)* | ❌ | ✅ |
-| Rewrite a stream that grew / shrank | ❌ | n/a | ❌ | ✅ |
-| Insert an image (seal / signature) | ❌ | ✅ *(via Hancom)* | ❌ | ✅ |
-| One API across `.hwp` **and** `.hwpx` | ❌ | ✅ | ❌ | ✅ |
-| Runs in CI / Linux / containers | ✅ | ❌ | ✅ | ✅ |
+| `hwpkit` does all of these | Which alternatives also can |
+|---|---|
+| No Hancom, no Windows | `pyhwp`, `olefile` |
+| Extract text from `.hwp` | `pyhwp`; `pyhwpx` through Hancom |
+| Extract text from `.hwpx` | `pyhwpx` through Hancom |
+| Edit text without corrupting the file | `pyhwpx` through Hancom |
+| Rewrite a stream that grew / shrank | none (`pyhwpx` saves through Hancom) |
+| Insert an image (seal / signature) | `pyhwpx` through Hancom |
+| One API across `.hwp` **and** `.hwpx` | `pyhwpx` through Hancom |
+| Runs in CI / Linux / containers | `pyhwp`, `olefile` |
+
+*Basis: what each alternative can do follows that project's PyPI page and the documentation it links, read on 22 December 2026: [pyhwp 0.1b15](https://pypi.org/project/pyhwp/) ([docs](https://pyhwp.readthedocs.io)), [pyhwpx 1.7.2](https://pypi.org/project/pyhwpx/) ([docs](https://martiniifun.github.io/pyhwpx/)) and [olefile 0.47](https://pypi.org/project/olefile/) ([docs](https://olefile.readthedocs.io)). What hwpkit does follows [hwpkit's documentation](https://hwpkit.ebenworks.co).*
 
 Of the options above, only `hwpkit` reads, edits and inserts images in both
 formats in pure Python, without requiring Hancom Office, Windows or a COM bridge.
@@ -173,10 +245,10 @@ whole container while preserving the **red-black-tree directory topology**
 Hancom validates on open, and patches the record-level layout caches so text
 re-flows correctly.
 
-- [docs/OBJECT_MODEL.md](docs/OBJECT_MODEL.md): how `.hwp` records map onto
+- [docs/OBJECT_MODEL.md](https://github.com/psychofict/hwpkit/blob/main/docs/OBJECT_MODEL.md): how `.hwp` records map onto
   their `.hwpx` (OWPML) twins, including the shared HWPUNIT geometry.
-- [docs/RECORD_FORMAT.md](docs/RECORD_FORMAT.md): the binary record format.
-- [docs/GOTCHAS.md](docs/GOTCHAS.md): layout cache, 7-slot CharShape, RB-tree
+- [docs/RECORD_FORMAT.md](https://github.com/psychofict/hwpkit/blob/main/docs/RECORD_FORMAT.md): the binary record format.
+- [docs/GOTCHAS.md](https://github.com/psychofict/hwpkit/blob/main/docs/GOTCHAS.md): layout cache, 7-slot CharShape, RB-tree
   validation and image sizing.
 
 ## Contributing
@@ -186,10 +258,6 @@ Issues, ideas and PRs welcome. If `hwpkit` helped you, a star on
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/psychofict/hwpkit/blob/main/LICENSE).
 
----
-
-<p align="center">
-  Made by <a href="https://ebenworks.co/">Ebenworks</a>
-</p>
+<p align="center"><sub>Made by <a href="https://ebenworks.co/">Ebenworks</a></sub></p>
