@@ -59,6 +59,12 @@ Everyone should upgrade to 1.0.5.
   `place_image` raise `ValueError` if the paragraph has a deleted break, a
   deletion or insertion spanning paragraphs, or a deleted table or
   picture.
+- **Refuse document type declarations in parsed `.hwpx` XML with
+  `ValueError`.** Plain text extraction parses only section XML; only
+  opening for editing (`open_document` / `HwpxFile`) also parses
+  `Contents/content.hpf`. Unparsed parts such as `Contents/header.xml`
+  are not checked and are copied unchanged on save. External entities
+  are never read.
 
 ## [1.0.4] — 2026-12-22
 

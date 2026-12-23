@@ -204,11 +204,29 @@ def _paragraphs(root):
     return [paragraph for paragraph in found if not paragraph.gone]
 
 
+def _parse_xml(data: bytes):
+    """The root element of one XML part of a .hwpx.
+
+    HWPX parts carry no document type declaration, so a part that has one is
+    refused with a ValueError. Nothing outside the part is ever loaded.
+    """
+    from lxml import etree
+
+    parser = etree.XMLParser(resolve_entities=False, no_network=True,
+                             load_dtd=False, huge_tree=False)
+    root = etree.fromstring(data, parser)
+    info = root.getroottree().docinfo
+    if info.doctype or info.internalDTD is not None:
+        raise ValueError("an XML part of this .hwpx has a document type "
+                         "declaration, which HWPX does not use")
+    return root
+
+
 def extract_text_from_hwpx(path: str) -> str:
     """Read a .hwpx and return its plain text — one line per paragraph, in
     document order, across every section (table-cell text included)."""
     try:
-        from lxml import etree
+        from lxml import etree  # noqa: F401  (a clearer message than _parse_xml's)
     except ImportError:  # pragma: no cover
         raise ImportError("HWPX support needs lxml — `pip install hwpkit[hwpx]`")
 
@@ -216,7 +234,7 @@ def extract_text_from_hwpx(path: str) -> str:
         sections = _section_names(zf)
         lines = []
         for name in sections:
-            root = etree.fromstring(zf.read(name))
+            root = _parse_xml(zf.read(name))
             lines += [paragraph.text() for paragraph in _paragraphs(root)]
     return "\n".join(lines)
 
@@ -333,18 +351,17 @@ class HwpxFile:
         return cls(path)
 
     def _load(self):
-        etree = self._etree
         with zipfile.ZipFile(self._path) as zf:
             for info in zf.infolist():
                 self._entries.append((info, zf.read(info.filename)))
         for ei, (info, data) in enumerate(self._entries):
             if _SECTION_RE.search(info.filename):
-                root = etree.fromstring(data)
+                root = _parse_xml(data)
                 self._sections.append((ei, root))
                 self._trees[ei] = root
             elif info.filename == _HPF_NAME:
                 self._hpf_ei = ei
-                self._hpf_root = etree.fromstring(data)
+                self._hpf_root = _parse_xml(data)
                 self._trees[ei] = self._hpf_root
         # sort sections by numeric order, then index every paragraph
         self._sections.sort(key=lambda er: _section_order(self._entries[er[0]][0].filename))
