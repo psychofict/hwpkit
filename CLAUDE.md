@@ -72,6 +72,8 @@ mkdocs serve            # or: mkdocs build
 
 ## Coding rules
 
+Code review rules are in `AGENTS.md`.
+
 - **Load optional dependencies only when needed.** Core install is `olefile` only. `lxml` (`.hwpx`)
   and `Pillow` (images) are imported *inside* the functions that use them, and
   declared as extras `[hwpx]` / `[image]` / `[full]`. Keep those imports inside the functions so a
@@ -138,8 +140,10 @@ a published GitHub Release** (never by a push). To cut a release:
 2. Validate before publishing: `python -m build` + `twine check dist/*` (and,
    if classifiers changed, check them against `trove-classifiers`). A clean-venv
    `pip install -e .[full]` + `pytest` catches metadata/import breakage.
-3. Commit to `main` and land it with `infra/scripts/land-local.sh` (or
-   `ew-push.py push`), push the tag with
+3. Open a pull request with the version bump and the changelog entry; releases
+   go through a pull request like every other change. When CI is green, merge it
+   with `infra/scripts/land-local.sh <checkout> <head commit>` (the commit and its
+   author stay as they are, and GitHub marks the pull request merged), push the tag with
    `ew-push.py tag -C <checkout> vX.Y.Z --eben-said "<his release words>"`, then
    `gh release create vX.Y.Z --verify-tag` → this fires `publish.yml`. PyPI
    versions are immutable — never reuse one.
