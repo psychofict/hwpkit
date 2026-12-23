@@ -194,7 +194,7 @@
         "description": "Install hwpkit and read, extract or edit a Korean HWP or HWPX file in a few lines of Python. The pip extras, opening a document, saving an edit.",
         "url": "https://hwpkit.ebenworks.co/quickstart/",
         "inLanguage": "en",
-        "dateModified": "2026-09-02",
+        "dateModified": "2026-12-23",
         "isPartOf": { "@id": "https://hwpkit.ebenworks.co/#library" },
         "author": { "@id": "https://ebenworks.co/#organization" },
         "publisher": { "@id": "https://ebenworks.co/#organization" }
@@ -540,6 +540,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#files-with-tracked-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files with tracked changes
+      
+    </span>
+  </a>
   
 </li>
       
@@ -914,6 +925,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#files-with-tracked-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files with tracked changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#stamp-a-seal-signature" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1029,6 +1051,9 @@ also run <code>hwpkit-inspect template.hwp</code> from the shell.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="files-with-tracked-changes">Files with tracked changes<a class="headerlink" href="#files-with-tracked-changes" title="Permanent link">&para;</a></h2>
+<p>For <code>.hwp</code> files, hwpkit reads and edits only <code>BodyText</code>, which does not contain deleted words. For <code>.hwpx</code> files, hwpkit skips deleted text whether the markers are inside or outside <code>hp:t</code>, and joins paragraphs when their break was deleted. Unmatched markers are ignored: they do not cause text to be dropped or paragraphs to be joined. <code>HwpxFile</code> paragraph indexes still match the lines returned by <code>extract_text_from_hwpx</code>, but shift from 1.0.4 in files with deleted paragraphs or tables because those items no longer count.</p>
+<p>In <code>.hwpx</code> files, <code>swap_in_para_text</code> skips deleted text and leaves markers in place. <code>replace_text</code> and <code>inject_text</code> accept changes that start and end within the paragraph they rewrite, removing its deleted text and markers without affecting changes in other paragraphs. <code>place_image</code> only adds a picture and leaves deleted text and markers in place. <code>replace_text</code>, <code>inject_text</code>, and <code>place_image</code> raise <code>ValueError</code> if the paragraph has a deleted break, a deletion or insertion spanning paragraphs, or a deleted table or picture. Accept or reject the changes in Hancom Office first, or use <code>swap_in_para_text</code> if you only need to swap text.</p>
 <h2 id="stamp-a-seal-signature">Stamp a seal / signature<a class="headerlink" href="#stamp-a-seal-signature" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">doc</span> <span class="o">=</span> <span class="n">open_document</span><span class="p">(</span><span class="s2">"form.hwp"</span><span class="p">)</span>        <span class="c1"># or .hwpx</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">doc</span><span class="o">.</span><span class="n">place_image</span><span class="p">(</span><span class="mi">42</span><span class="p">,</span> <span class="s2">"seal.png"</span><span class="p">,</span> <span class="n">width_mm</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>   <span class="c1"># 30 mm wide, aspect preserved</span>

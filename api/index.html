@@ -1827,6 +1827,10 @@ the same calling code works across both Hancom formats.</p>
 <p>Paragraphs are indexed in document order across every section (nested
 table-cell paragraphs included), matching <code>hwpkit.records.index_paragraphs</code>.
 There is no layout cache to invalidate — Hancom recomputes from the XML.</p>
+<p>In a file with tracked changes the paragraphs are the ones a reader sees,
+the same as <code>extract_text_from_hwpx</code> returns. Where a change reaches past
+its paragraph, only <code>swap_in_para_text</code> can edit that paragraph; the other
+editing methods raise ValueError.</p>
 <div class="highlight"><pre><span></span><code>from hwpkit.hwpx import HwpxFile
 doc = HwpxFile.open("form.hwpx")
 doc.replace_text(12, "홍길동")
@@ -1933,7 +1937,8 @@ replace_text to overwrite).</p>
 
         <p>Replace the first occurrence of <code>old</code> with <code>new</code> inside paragraph
 <code>index</code> (e.g. a checkbox □ → ☑). <code>old</code> must lie within a single
-stretch of text: not across runs, line breaks or tabs.</p>
+stretch of text: not across runs, line breaks or tabs. Text deleted by
+a tracked change is never matched.</p>
 
 
     </div>
