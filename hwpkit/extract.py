@@ -4,7 +4,8 @@ Usage:
     python -m hwpkit.extract path/to/file.hwp
     hwpkit-text path/to/file.hwp
 
-Walks every Section* stream under BodyText (in numeric order), decodes
+Walks every Section* stream under BodyText (in numeric order, never the copy
+under ViewText), decodes
 PARA_TEXT records, strips inline controls, and prints the result. For
 semantic HWP → XML conversion, use pyhwp instead.
 """
@@ -14,29 +15,22 @@ from __future__ import annotations
 import sys
 
 from . import cfb, records
-from .pipeline import file_header_compressed
+from .pipeline import _body_section_sids, file_header_compressed
 
 
 def extract_text_from_hwp(path: str) -> str:
-    """Read an HWP and return its plain text content across all sections."""
+    """Read an HWP and return its plain text content across all sections.
+
+    Raises ValueError for a distribution (배포용) document, whose text is
+    encrypted.
+    """
     entries = cfb.load(path)
     compressed = file_header_compressed(entries)
-    sections = []
-    for sid, de in entries.items():
-        if de.etype != 2 or not de.data:
-            continue
-        if not de.name.startswith("Section"):
-            continue
-        suffix = de.name[len("Section"):]
-        try:
-            idx = int(suffix)
-        except ValueError:
-            continue
-        sections.append((idx, sid))
-    sections.sort()
     parts = []
-    for _, sid in sections:
+    for sid in _body_section_sids(entries):
         raw = entries[sid].data
+        if not raw:                 # an empty stream holds no paragraphs
+            continue
         if compressed:
             raw = records.decompress(raw)
         parts.append(records.extract_text(records.parse(raw)))

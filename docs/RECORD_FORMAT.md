@@ -27,6 +27,20 @@ The `FileHeader` stream's 32-bit value at offset 36 indicates compression:
 bit 0 set → streams are compressed. Standard HWP files set this bit; some
 templates exported from third-party tools don't. Always check.
 
+## Which streams hold the text
+
+An `.hwp` file is a compound file. Its body text is stored in
+`BodyText/Section0`, `BodyText/Section1`, and so on. When Hancom saves a
+file with tracked changes (FileHeader properties bit `0x4000`), it also
+writes `ViewText/SectionN` streams containing a second copy of the body
+that still includes deleted text. hwpkit reads and edits only the
+sections under `BodyText`, in numeric order.
+
+Distribution (배포용, read-only) documents are an exception. When
+FileHeader properties bit `0x04` is set, the document text is stored in
+`ViewText` and encrypted with AES-128. hwpkit does not decrypt it and
+raises `ValueError` explaining that the encrypted text is not supported.
+
 ## Record header
 
 Each record begins with a little-endian uint32:

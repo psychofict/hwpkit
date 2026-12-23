@@ -7,24 +7,58 @@ editing DocInfo as well), use cfb.load / cfb.dump and records.* directly.
 
 from __future__ import annotations
 
+import re
 import struct
 from typing import Callable, List
 
 from . import cfb
 from . import records as rec
 
+_DISTRIBUTION = 0x04        # FileHeader properties, bit 2: a 배포용 document
+
+
+def _children(entries, storage_sid):
+    """SIDs of the entries directly inside a storage, however its tree is ordered."""
+    stack, seen = [entries[storage_sid].child], set()
+    while stack:
+        sid = stack.pop()
+        if sid in entries and sid not in seen:
+            seen.add(sid)
+            yield sid
+            stack += [entries[sid].left, entries[sid].right]
+
+
+def _body_section_sids(entries) -> List[int]:
+    """SIDs of the text sections BodyText/Section0, 1, ... in numeric order.
+
+    BodyText holds the document. A file saved with tracked changes also has
+    ViewText/SectionN, a second copy with the deleted text still in it, so
+    taking every stream named SectionN reads the body twice. A distribution
+    (배포용) document keeps its text encrypted in ViewText, which hwpkit does
+    not decrypt, so it is refused with a ValueError.
+    """
+    top = {entries[sid].name: sid for sid in _children(entries, 0)}
+    header = entries[top["FileHeader"]].data if "FileHeader" in top else None
+    if header and len(header) >= 40 and header[36] & _DISTRIBUTION:
+        raise ValueError(
+            "distribution (배포용) document: its text is encrypted in ViewText, "
+            "which hwpkit does not decrypt")
+    if "BodyText" not in top:
+        return []
+    sections = []
+    for sid in _children(entries, top["BodyText"]):
+        match = re.fullmatch(r"Section(\d+)", entries[sid].name)
+        if match and entries[sid].etype == 2:
+            sections.append((int(match.group(1)), sid))
+    return [sid for _, sid in sorted(sections)]
+
 
 def section0_sid(entries) -> int:
-    """Locate the Section0 dir entry SID by name."""
-    for sid, de in entries.items():
-        if de.name == "BodyText":
-            break
-    else:
-        raise RuntimeError("BodyText storage not found")
-    for sid, de in entries.items():
-        if de.name == "Section0":
+    """Locate the BodyText/Section0 dir entry SID."""
+    for sid in _body_section_sids(entries):
+        if entries[sid].name == "Section0":
             return sid
-    raise RuntimeError("Section0 not found")
+    raise RuntimeError("BodyText/Section0 not found")
 
 
 def docinfo_sid(entries) -> int:

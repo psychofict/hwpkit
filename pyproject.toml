@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hwpkit"
-version = "1.0.4"
+version = "1.0.5"
 description = "Read, edit and extract text from Korean HWP and HWPX (Hancom Office 한글) in pure Python. hwpkit powers HWP manuscript uploads for four Korean academic societies via Refcheck."
 readme = "README.md"
 license = "MIT"

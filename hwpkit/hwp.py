@@ -24,33 +24,26 @@ from typing import Optional
 from . import cfb
 from . import records as R
 from . import picture as _pic
-from .pipeline import docinfo_sid, file_header_compressed
+from .pipeline import _body_section_sids, docinfo_sid, file_header_compressed
 
 
 class HwpFile:
     """Load a binary `.hwp`, edit it in memory, and save a new file.
 
     Paragraphs are indexed in document order across every `BodyText/Section*`
-    stream, matching `HwpxFile`'s convention.
+    stream, matching `HwpxFile`'s convention. A distribution (배포용) document,
+    whose text is encrypted, raises ValueError.
     """
 
     def __init__(self, path: str):
         self.entries = cfb.load(path)
         self.compressed = file_header_compressed(self.entries)
 
-        sections = []
-        for sid, de in self.entries.items():
-            if de.etype == 2 and de.data and de.name.startswith("Section"):
-                try:
-                    idx = int(de.name[len("Section"):])
-                except ValueError:
-                    continue
-                sections.append((idx, sid))
-        sections.sort()
-
         self._sections = []          # [(sid, records)]
-        for _idx, sid in sections:
+        for sid in _body_section_sids(self.entries):
             raw = self.entries[sid].data
+            if not raw:             # an empty stream holds no paragraphs
+                continue
             recs = R.parse(R.decompress(raw) if self.compressed else raw)
             self._sections.append((sid, recs))
 

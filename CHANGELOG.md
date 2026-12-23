@@ -4,6 +4,17 @@ All notable changes to `hwpkit` are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.5] — unreleased
+
+### Fixed
+
+- **Read and edit only `BodyText` sections in `.hwp` files.** Files
+  with tracked changes no longer return duplicate text or direct edits
+  to the `ViewText` copy.
+- **Raise `ValueError` for distribution `.hwp` files.** The error
+  explains that the text is encrypted in `ViewText` and is not
+  supported.
+
 ## [1.0.4] — 2026-12-22
 
 A documentation release: the PyPI page and the docs site's home page are

@@ -36,7 +36,7 @@ from typing import List, Optional
 from . import cfb
 from . import records as R
 from . import _picture_donor as D
-from .pipeline import section0_sid, docinfo_sid, file_header_compressed
+from .pipeline import _body_section_sids, docinfo_sid, file_header_compressed
 
 TAG_ID_MAPPINGS = 0x11
 TAG_BIN_DATA = 0x12
@@ -223,6 +223,7 @@ def place_image(input_path: str, output_path: str, image_path: str,
         disp_w, disp_h = native_w, native_h
 
     entries = cfb.load(input_path)
+    sec_sid = _section_sid(entries, section)    # first: refuses a distribution document
     compressed = file_header_compressed(entries)
 
     # ---- DocInfo: register the binary ----
@@ -240,7 +241,6 @@ def place_image(input_path: str, output_path: str, image_path: str,
     cfb.add_stream(entries, "BIN%04d.%s" % (bin_id, ext), stream_data, parent_sid=store)
 
     # ---- BodyText: picture object + inline anchor ----
-    sec_sid = _section_sid(entries, section)
     sec_raw = entries[sec_sid].data
     sec = R.parse(R.decompress(sec_raw) if compressed else sec_raw)
     para_level = sec[R.index_paragraphs(sec)[paragraph_index]]["level"]
@@ -259,7 +259,7 @@ def img_bytes(image_path: str) -> bytes:
 
 
 def _section_sid(entries, section: str) -> int:
-    sid = cfb.find_entry(entries, "BodyText", section)
-    if sid is None:
-        raise ValueError(f"BodyText/{section} not found")
-    return sid
+    for sid in _body_section_sids(entries):
+        if entries[sid].name == section:
+            return sid
+    raise ValueError(f"BodyText/{section} not found")
