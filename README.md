@@ -258,7 +258,7 @@ re-flows correctly.
 
 ## Maintenance
 
-Ebenezer Tarubinga created and maintains hwpkit, which has had [13 releases on PyPI](https://pypi.org/project/hwpkit/#history) since 19 May 2026 and has followed semantic versioning for its public API since 1.0.0. [GitHub Actions](https://github.com/psychofict/hwpkit/actions/workflows/ci.yml) runs the tests on Python 3.9 to 3.15 for every pull request and every push to main. When a pull request opens, Codex reviews it against the HWP rules in [AGENTS.md](https://github.com/psychofict/hwpkit/blob/main/AGENTS.md); the maintainer decides what is merged. Questions and ideas go in [GitHub issues](https://github.com/psychofict/hwpkit/issues), and security concerns are reported privately as described in [the security policy](https://github.com/psychofict/hwpkit/security/policy).
+Ebenezer Tarubinga created and maintains hwpkit, which has had [13 releases on PyPI](https://github.com/psychofict/hwpkit/blob/main/CHANGELOG.md) since 19 May 2026 and has followed semantic versioning for its public API since 1.0.0. [GitHub Actions](https://github.com/psychofict/hwpkit/actions/workflows/ci.yml) runs the tests on Python 3.9 to 3.15 for every pull request and every push to main. When a pull request opens, Codex reviews it against the HWP rules in [AGENTS.md](https://github.com/psychofict/hwpkit/blob/main/AGENTS.md); the maintainer decides what is merged. Questions and ideas go in [GitHub issues](https://github.com/psychofict/hwpkit/issues), and security concerns are reported privately as described in [the security policy](https://github.com/psychofict/hwpkit/security/policy).
 
 ## Contributing
 
