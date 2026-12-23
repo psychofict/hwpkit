@@ -1501,6 +1501,12 @@ project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versio
   <code>place_image</code> raise <code>ValueError</code> if the paragraph has a deleted break, a
   deletion or insertion spanning paragraphs, or a deleted table or
   picture.</li>
+<li><strong>Refuse document type declarations in parsed <code>.hwpx</code> XML with
+  <code>ValueError</code>.</strong> Plain text extraction parses only section XML; only
+  opening for editing (<code>open_document</code> / <code>HwpxFile</code>) also parses
+  <code>Contents/content.hpf</code>. Unparsed parts such as <code>Contents/header.xml</code>
+  are not checked and are copied unchanged on save. External entities
+  are never read.</li>
 </ul>
 <h2 id="104-2026-12-22"><a href="https://github.com/psychofict/hwpkit/releases/tag/v1.0.4">1.0.4</a> — 2026-12-22<a class="headerlink" href="#104-2026-12-22" title="Permanent link">&para;</a></h2>
 <p>A documentation release: the PyPI page and the docs site's home page are
