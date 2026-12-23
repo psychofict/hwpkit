@@ -43,6 +43,8 @@ SECTION2 = BODY + len(FILLER)
 SECTION2_BLANK = SECTION2 + 1
 
 # Rows of cells; each cell lists the paragraphs it holds.
+#: highlighted paragraphs, as Hancom marks them: the text, not its end
+HIGHLIGHTED = (TITLE, BODY)
 CELLS = [[[LABEL], [BLANK]], [[CHECKBOX, SIGNATURE], [DATE]]]
 SECTIONS = [
     [TITLE, HOST, *range(BODY, SECTION2)],
@@ -72,14 +74,18 @@ def _paragraph(level, index, last, controls=b"", mask=0):
     if text:
         text += "\r".encode("utf-16-le")
     chars = len(text) // 2 or 1
+    marked = index in HIGHLIGHTED
     header = struct.pack(
-        "<IIHBBHHHIH", chars | (0x80000000 if last else 0), mask, 0, 0, 0, 1, 0, 1, 0, 0)
+        "<IIHBBHHHIH", chars | (0x80000000 if last else 0), mask, 0, 0, 0, 1, int(marked), 1, 0, 0)
     out = record(0x42, level, header)
     if text:
         out += record(0x43, level + 1, text)
     out += record(0x44, level + 1, struct.pack("<II", 0, 0))
     segment = struct.pack("<iiiiiiiiI", 0, index * 1600, 1000, 1000, 850, 600, 0, 42520, 0x60000)
-    return out + record(0x45, level + 1, segment)
+    out += record(0x45, level + 1, segment)
+    if marked:                      # type 1 in the top byte: a highlighter pen
+        out += record(0x46, level + 1, struct.pack("<III", len(controls) // 2, chars - 1, 0x0100FFFF))
+    return out
 
 
 def _table():

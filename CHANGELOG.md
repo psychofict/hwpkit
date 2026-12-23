@@ -16,8 +16,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   supported.
 - **`.hwp` `replace_text` preserves controls and updates the control mask.**
   Controls before the old text stay before the new text; the rest follow it.
-- **`.hwp` tabs are read and written as eight-unit controls.**
-  Malformed one-unit tabs written by 1.0.4 still read correctly.
+- **`.hwp` tabs are read and written as eight-unit controls.** Files with
+  one-unit tabs written by 1.0.4 still read correctly. New tabs in both
+  `.hwp` and `.hwpx` use leader `0` and type `1`, matching files saved by
+  Hancom Office.
 - **`.hwp` paragraph counts use UTF-16 units.** Emoji and rare hanja
   outside the Basic Multilingual Plane count as two units.
 - **`.hwp` `swap_in_para_text` matches whole characters, skips control data,
@@ -28,11 +30,19 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`.hwp` `place_image` updates the control mask and shifts later
   character-shape positions by eight units.** It keeps the section
   definition before the picture and names image streams in hex (`BIN%04X`).
+- **`.hwp` edits no longer leave stale range tags.** `replace_text` and
+  `inject_text` remove the paragraph's range tags because their positions
+  refer to the old text. `place_image` shifts the affected positions past
+  the inserted picture so highlights stay on the same words instead of
+  covering the picture.
 - **`.hwpx` reads control elements in `hp:t` as characters.** Newlines and
   tabs are written as `hp:lineBreak` and `hp:tab`. `swap_in_para_text` works
   past controls, rejects newline or tab inserts, and clears layout on resize.
-- **`.hwpx` extraction keeps text after a table off the last cell's line.**
-  `HwpxFile` orders sections numerically, so section 2 precedes section 10.
+- **`.hwpx` extraction now puts text after a table before the table's
+  cells.** This changes the reading order from 1.0.4, which appended that
+  text to the last cell's line, and matches `.hwp` extraction and
+  `paragraphs()`. `HwpxFile` now orders sections numerically, so section 2
+  comes before section 10.
 - **`.hwpx` `place_image` keeps `hp:linesegarray` last.**
   It clears the old line layout when adding an image run.
 

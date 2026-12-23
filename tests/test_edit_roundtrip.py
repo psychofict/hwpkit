@@ -138,6 +138,55 @@ def test_inject_text_refuses_a_paragraph_with_text(source):
         open_document(source.path).inject_text(S.LABEL, "덮어쓰기")
 
 
+def test_a_new_tab_is_written_as_hancom_writes_it(source):
+    doc = open_document(source.path)
+    doc.replace_text(S.DATE, "이름:\t값")
+    doc.save(out_path(source))
+    saved = Saved(out_path(source))
+    if saved.hwpx:
+        assert b'<hp:tab width="4000" leader="0" type="1"/>' in saved.parts["Contents/section0.xml"]
+    else:                           # code, width, leader 0, type 1, padding, code
+        tab = struct.pack("<HIBB6xH", 9, 4000, 0, 1, 9)
+        assert tab in saved.raw(saved.parts["BodyText/Section0"])
+
+
+def highlights(path, index):
+    """Paragraph `index`'s range-tag count and its [(start, end)]."""
+    _section, local, recs = open_document(path)._locate(index)
+    at = R.index_paragraphs(recs)[local]
+    found = R._para_record_after(recs, at, R.TAG_PARA_RANGE_TAG)
+    body = recs[found]["body"] if found is not None else b""
+    return (struct.unpack_from("<H", recs[at]["body"], 14)[0],
+            [struct.unpack_from("<II", body, k) for k in range(0, len(body), 12)])
+
+
+@pytest.mark.parametrize("compressed", [True, False])
+def test_highlights_follow_the_text_they_cover(tmp_path, compressed):
+    pytest.importorskip("PIL")
+    source = str(S.build_hwp(tmp_path / "source.hwp", compressed=compressed))
+    out = str(tmp_path / "out.hwp")
+    title, body = highlights(source, S.TITLE), highlights(source, S.BODY)
+    assert title == (1, [(8, 8 + len(S.TEXTS[S.TITLE]))])       # after its section definition
+    assert body == (1, [(0, len(S.TEXTS[S.BODY]))])
+
+    doc = open_document(source)
+    doc.replace_text(S.BODY, "가")                              # the old text's marks go
+    doc.save(out)
+    Saved(out)
+    assert highlights(out, S.BODY) == (0, [])
+    assert highlights(out, S.TITLE) == title
+
+    png = tmp_path / "seal.png"
+    png.write_bytes(S._png())
+    doc = open_document(source)
+    for index in (S.TITLE, S.BODY):
+        doc.place_image(index, str(png), width_mm=10)
+    doc.save(out)
+    Saved(out)
+    for index, (count, [(start, end)]) in ((S.TITLE, title), (S.BODY, body)):
+        assert highlights(out, index) == (count, [(start + 8, end + 8)])
+
+
 def test_swap_matches_whole_characters(source):
     """"‘가" holds the two bytes of a space in UTF-16LE, across both letters."""
     doc = open_document(source.path)

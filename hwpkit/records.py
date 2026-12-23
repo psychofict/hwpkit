@@ -31,6 +31,7 @@ TAG_PARA_HEADER = 0x42
 TAG_PARA_TEXT = 0x43
 TAG_PARA_CHAR_SHAPE = 0x44
 TAG_PARA_LINE_SEG = 0x45
+TAG_PARA_RANGE_TAG = 0x46           # highlights and the like: start, end, tag
 
 LINESEG_SIZE = 36
 LINESEG_FLAGS_DEFAULT = 0x00060000  # bits 17+18: line_head + line_tail
@@ -45,8 +46,8 @@ _WIDE = frozenset(range(1, 24)) - {0x0A, _PARA_END}
 _EXTENDED = _WIDE - {4, 5, 6, 7, 8, _TAB, 19, 20}
 # What new text may hold: tab, line breaks, soft hyphen, the two fixed spaces.
 _TEXT_CONTROLS = frozenset({_TAB, 0x0A, _PARA_END, 0x18, 0x1E, 0x1F})
-# A new tab: width 4000 HWPUNIT (recomputed with the layout), no leader.
-_TAB_CONTROL = struct.pack("<HIBB6xH", _TAB, 4000, 0, 0, _TAB)
+# A new tab: width 4000 HWPUNIT (recomputed with the layout), no leader, type 1.
+_TAB_CONTROL = struct.pack("<HIBB6xH", _TAB, 4000, 0, 1, _TAB)
 
 
 def _is_tab_control(chunk: bytes) -> bool:
@@ -210,6 +211,7 @@ def _para_lineseg_after(records, para_record_index):
 
 # PARA_HEADER field offsets
 _PH_CHAR_SHAPE_COUNT = 12
+_PH_RANGE_TAG_COUNT = 14
 _PH_LINE_SEG_COUNT = 16
 
 
@@ -260,6 +262,15 @@ def _collapse_char_shapes(records, para_record_index):
     first_shape = struct.unpack_from("<I", records[cs_idx]["body"], 4)[0]
     _set_record_body(records[cs_idx], struct.pack("<II", 0, first_shape))
     _set_para_header_u16(records, para_record_index, _PH_CHAR_SHAPE_COUNT, 1)
+
+
+def _drop_range_tags(records, para_record_index):
+    """Remove the paragraph's range tags (highlights and the like): their
+    start and end are positions in the old text."""
+    rt_idx = _para_record_after(records, para_record_index, TAG_PARA_RANGE_TAG)
+    if rt_idx is not None:
+        del records[rt_idx]
+    _set_para_header_u16(records, para_record_index, _PH_RANGE_TAG_COUNT, 0)
 
 
 def _regenerate_lineseg(records, para_record_index, new_chars: int = 0):
@@ -349,6 +360,7 @@ def inject_text(records, paragraph_index, text: str):
         )
     body = _encode_text(text) + b"\r\x00"
     _set_para_text(records, pr_idx, body)
+    _drop_range_tags(records, pr_idx)
     if len(body) > 2:
         _invalidate_layout(records, pr_idx)
 
@@ -375,6 +387,7 @@ def replace_text(records, paragraph_index, text: str):
     body = before + _encode_text(text) + after + b"\r\x00"
     _set_para_text(records, pr_idx, body)
     _collapse_char_shapes(records, pr_idx)
+    _drop_range_tags(records, pr_idx)
     if len(body) > 2:
         _invalidate_layout(records, pr_idx)
 

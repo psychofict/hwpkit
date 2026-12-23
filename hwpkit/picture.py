@@ -142,37 +142,63 @@ def build_picture_records(bin_id: int, native_w: int, native_h: int,
     ]
 
 
+def _anchor_positions(section_records: List[dict], paragraph_index: int):
+    """What anchoring a picture in paragraph `paragraph_index` has to move:
+    (record index, text, character-shape record, range-tag record). Raises
+    ValueError when a position in one of them lies outside the paragraph."""
+    pr_idx = R.index_paragraphs(section_records)[paragraph_index]
+    pt_idx = R._para_text_after(section_records, pr_idx)
+    text = section_records[pt_idx]["body"] if pt_idx is not None else b"\x0d\x00"
+    records = []
+    for tag in (R.TAG_PARA_CHAR_SHAPE, R.TAG_PARA_RANGE_TAG):
+        i = R._para_record_after(section_records, pr_idx, tag)
+        records.append(section_records[i] if i is not None else {"body": b""})
+    shapes, marks = records
+    positions = [struct.unpack_from("<I", shapes["body"], off)[0]
+                 for off in range(0, len(shapes["body"]) - 7, 8)]
+    positions += [pos for off in range(0, len(marks["body"]) - 11, 12)
+                  for pos in struct.unpack_from("<II", marks["body"], off)]
+    if any(pos > len(text) // 2 for pos in positions):
+        raise ValueError(
+            f"P{paragraph_index}: a character shape or highlight lies past the "
+            "end of the paragraph")
+    return pr_idx, text, shapes, marks
+
+
 def anchor_picture(section_records: List[dict], paragraph_index: int,
                    picture_records: List[dict]):
     """Insert the GSO inline control into paragraph `paragraph_index`, in front
     of its text, and place the picture-object records in the same order among
     the paragraph's other control records. Updates the character count, control
-    mask and character-shape positions and dummies PARA_LINE_SEG. Mutates in
-    place."""
-    pr_idx = R.index_paragraphs(section_records)[paragraph_index]
+    mask, character-shape and range-tag positions and dummies PARA_LINE_SEG.
+    Mutates in place."""
+    # the records themselves, not their indices: an empty paragraph gets a
+    # PARA_TEXT below
+    pr_idx, text, shapes, marks = _anchor_positions(section_records, paragraph_index)
     para_level = section_records[pr_idx]["level"]
-
-    pt_idx = R._para_text_after(section_records, pr_idx)
-    text = section_records[pt_idx]["body"] if pt_idx is not None else b"\x0d\x00"
     # a section or column definition, a table, ... stay in front of the picture
     before, _ = R._controls(text)
     at = len(before) // 2
-    cs_idx = R._para_record_after(section_records, pr_idx, R.TAG_PARA_CHAR_SHAPE)
-    # the record itself, not its index: an empty paragraph gets a PARA_TEXT below
-    shapes = section_records[cs_idx] if cs_idx is not None else {"body": b""}
-    runs = bytearray(shapes["body"])
-    starts = range(0, len(runs) - 7, 8)
-    if any(struct.unpack_from("<I", runs, off)[0] > len(text) // 2 for off in starts):
-        raise ValueError(
-            f"P{paragraph_index}: a character shape starts past the end of the paragraph")
     R._set_para_text(section_records, pr_idx, before + GSO_INLINE + text[len(before):])
 
     # runs that start at or after the picture move along with their text
-    for off in starts:
+    runs = bytearray(shapes["body"])
+    for off in range(0, len(runs) - 7, 8):
         pos = struct.unpack_from("<I", runs, off)[0]
         if pos and pos >= at:
             struct.pack_into("<I", runs, off, pos + GSO_INLINE_CODE_UNITS)
     shapes["body"] = bytes(runs)
+
+    # so do highlights; one that starts where the picture goes does not cover it
+    ranges = bytearray(marks["body"])
+    for off in range(0, len(ranges) - 11, 12):
+        start, end = struct.unpack_from("<II", ranges, off)
+        if start >= at:
+            start, end = start + GSO_INLINE_CODE_UNITS, end + GSO_INLINE_CODE_UNITS
+        elif end > at:
+            end += GSO_INLINE_CODE_UNITS
+        struct.pack_into("<II", ranges, off, start, end)
+    marks["body"] = bytes(ranges)
 
     # dummy the PARA_LINE_SEG so Hancom recomputes layout (GOTCHAS §2)
     R._invalidate_layout(section_records, pr_idx)

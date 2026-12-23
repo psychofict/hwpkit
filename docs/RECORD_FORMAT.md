@@ -65,6 +65,7 @@ A paragraph is this sequence of records in order:
 | `0x43` | `PARA_TEXT`      | UTF-16LE bytes. Use `\n` for soft line breaks, `\r` only as paragraph terminator. The char count is in UTF-16 code units, terminator included (see below). |
 | `0x44` | `PARA_CHAR_SHAPE`| List of `(start_pos, shape_id)` pairs. A single `(0, shape_id)` entry remains valid for any new char count — Hancom inherits the shape. |
 | `0x45` | `PARA_LINE_SEG`  | Cached line layout. See [GOTCHAS.md §2](GOTCHAS.md#2-why-does-my-injected-text-render-as-a-smashed-single-line). |
+| `0x46` | `PARA_RANGE_TAG` | Each 12-byte entry contains three `uint32` values: `start` and exclusive `end` in UTF-16 units, and `tag`, whose high byte identifies the kind (for example, a highlighter mark). `PARA_HEADER` stores the entry count as a `uint16` at offset 14; hwpkit removes `PARA_RANGE_TAG` when replacing paragraph text and adjusts the positions when inserting a picture. |
 
 Other tags encountered in BodyText: `0x47` `CTRL_HEADER`, `0x48`
 `LIST_HEADER`, `0x4D` `TABLE`.
@@ -72,6 +73,8 @@ Other tags encountered in BodyText: `0x47` `CTRL_HEADER`, `0x48`
 ## Control characters in PARA_TEXT
 
 Codes below 32 are controls. Character controls take one UTF-16 code unit: `0x00`, `0x0A` (line break), `0x0D` (paragraph end), `0x18` (hyphen), and `0x1E` and `0x1F` (fixed spaces). Codes 1–23 except `0x0A` and `0x0D` take eight units: the code, six units of data, then the same code. Inline controls (4 field end, 5–7, 8 title mark, 9 tab, 19–20) have no record of their own. Extended controls (1, 2 section/column definition, 3 field start, 11 table or drawing object, 12, 14–18, 21–23) each have a `CTRL_HEADER` record under the paragraph, in text order.
+
+A tab (control 9) has six data units containing `width` (`uint32`), `leader` (`uint8`), `type` (`uint8`), and six additional bytes. hwpkit writes new tabs with `leader` 0 and `type` 1; in `.hwpx` text, the same tab is represented as `<hp:tab width="..." leader="0" type="1"/>`.
 
 The `PARA_HEADER` mask at offset 4 has bit `n` set when control `n` appears in the text, excluding the paragraph end. The character count counts UTF-16 code units. Sources: pyhwp 0.1b15 and hwplib (read), checked against three public government forms.
 

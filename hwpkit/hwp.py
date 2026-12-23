@@ -113,6 +113,8 @@ class HwpFile:
             px_w, px_h = img.size
         ext = image_path.rsplit(".", 1)[-1].lower()
         nw, nh = px_w * _pic.PX_TO_HWPUNIT, px_h * _pic.PX_TO_HWPUNIT
+        spos, local, recs = self._locate(index)
+        _pic._anchor_positions(recs, local)     # refuse before anything is added
         if width_mm:
             dw = _pic.mm_to_hwpunit(width_mm)
             dh = round(dw * px_h / px_w)
@@ -131,7 +133,6 @@ class HwpFile:
         store = cfb.add_storage(self.entries, "BinData")
         cfb.add_stream(self.entries, "BIN%04X.%s" % (bin_id, ext), data, parent_sid=store)
 
-        spos, local, recs = self._locate(index)
         para_level = recs[R.index_paragraphs(recs)[local]]["level"]
         pic_recs = _pic.build_picture_records(bin_id, nw, nh, dw, dh, para_level)
         _pic.anchor_picture(recs, local, pic_recs)

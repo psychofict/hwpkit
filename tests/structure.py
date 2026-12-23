@@ -136,7 +136,7 @@ def check_hwp_paragraphs(records):
     for i in R.index_paragraphs(records):
         header = records[i]["body"]
         chars, mask = struct.unpack_from("<II", header, 0)
-        shapes, segments = struct.unpack_from("<H", header, 12)[0], struct.unpack_from("<H", header, 16)[0]
+        shapes, ranges, segments = struct.unpack_from("<HHH", header, 12)
         own = {}
         for r in records[i + 1:]:
             if r["level"] <= records[i]["level"]:
@@ -161,6 +161,11 @@ def check_hwp_paragraphs(records):
                       if r["tag"] == 0x47 and r["level"] == records[i]["level"] + 1)
         assert headers == extended, "a CTRL_HEADER for every extended control"
         assert shapes * 8 == len(own[R.TAG_PARA_CHAR_SHAPE]), "char shape count"
+        marks = own.get(R.TAG_PARA_RANGE_TAG, b"")
+        assert ranges * 12 == len(marks), "range tag count"
+        for k in range(0, len(marks), 12):
+            start, end = struct.unpack_from("<II", marks, k)
+            assert start <= end <= (len(text) // 2 or 1), "range inside the paragraph"
         assert segments * R.LINESEG_SIZE == len(own[R.TAG_PARA_LINE_SEG]), "line segment count"
 
 

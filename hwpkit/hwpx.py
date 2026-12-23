@@ -160,7 +160,7 @@ def _set_t_text(t, text: str):
         if mark == "\n":
             child = etree.SubElement(t, "{%s}lineBreak" % HP_NS)
         else:                           # the width is recomputed with the layout
-            child = etree.SubElement(t, "{%s}tab" % HP_NS, width="4000")
+            child = etree.SubElement(t, "{%s}tab" % HP_NS, width="4000", leader="0", type="1")
         child.tail = after
 
 
