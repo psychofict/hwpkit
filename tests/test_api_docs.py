@@ -132,6 +132,34 @@ def test_every_public_method_is_shown_in_the_api_reference(cls):
     assert not bare, f"{cls.__name__} methods without a docstring: {bare}"
 
 
+def _llms_api_section():
+    """The API reference as `llms.txt`, the file coding agents read, has it."""
+    parts = _read(DOCS / "llms.txt").split("\n## API reference\n", 1)
+    assert len(parts) == 2, "llms.txt has no API reference section"
+    return parts[1].split("\n## ", 1)[0]
+
+
+@pytest.mark.parametrize("cls", (hwpkit.HwpFile, hwpkit.HwpxFile), ids=lambda c: c.__name__)
+def test_llms_txt_lists_every_public_method(cls):
+    """Its generator can cut a page short, which once dropped a whole editor."""
+    heading = f"\n### {cls.__module__}.{cls.__name__} ¶\n"
+    section = _llms_api_section()
+    assert heading in section, f"llms.txt has no {cls.__name__} in its API reference"
+    # up to the next class or group heading; method headings are lower case
+    own = re.split(r"\n### (?:hwpkit\.|[A-Z])", section.split(heading, 1)[1])[0]
+    missing = [name for name in _public_methods(cls)
+               if name != "__len__" and not re.search(rf"^{name} \(", own, re.M)]
+    assert not missing, f"llms.txt is missing {cls.__name__} methods: {missing}"
+
+
+def test_llms_txt_lists_every_public_function_and_class():
+    section = _llms_api_section()
+    missing = [name for name in hwpkit.__all__
+               if callable(getattr(hwpkit, name))
+               and not re.search(rf"^### hwpkit\.(?:\w+\.)*{name} ¶$", section, re.M)]
+    assert not missing, f"llms.txt is missing from its API reference: {missing}"
+
+
 @pytest.mark.parametrize("path", PAGES, ids=lambda p: p.relative_to(ROOT).as_posix())
 def test_names_used_in_the_docs_exist(path):
     text = _read(path)
