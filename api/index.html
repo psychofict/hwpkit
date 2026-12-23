@@ -1726,7 +1726,8 @@ the other.</p>
 
         <p>Load a binary <code>.hwp</code>, edit it in memory, and save a new file.</p>
 <p>Paragraphs are indexed in document order across every <code>BodyText/Section*</code>
-stream, matching <code>HwpxFile</code>'s convention.</p>
+stream, matching <code>HwpxFile</code>'s convention. A distribution (배포용) document,
+whose text is encrypted, raises ValueError.</p>
 
 
 
@@ -2034,6 +2035,8 @@ entry point for both Hancom formats — handy for RAG over mixed corpora.</p>
     <div class="doc doc-contents first">
 
         <p>Read an HWP and return its plain text content across all sections.</p>
+<p>Raises ValueError for a distribution (배포용) document, whose text is
+encrypted.</p>
 
 
     </div>
