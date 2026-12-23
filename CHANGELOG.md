@@ -45,6 +45,18 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   comes before section 10.
 - **`.hwpx` `place_image` keeps `hp:linesegarray` last.**
   It clears the old line layout when adding an image run.
+- **HWPX readers now omit text deleted by tracked changes.** Deleted
+  breaks join paragraphs, and whole deleted paragraphs and deleted tables
+  no longer count. Unmatched markers are ignored. `HwpxFile` indexes still
+  match the lines from `extract_text_from_hwpx`, but shift from 1.0.4 in
+  files with deleted paragraphs or tables.
+- **`swap_in_para_text` skips deleted HWPX text and keeps its markers.**
+  `replace_text` and `inject_text` remove deleted text and markers when
+  rewriting a paragraph whose tracked changes start and end within it.
+  `place_image` leaves them intact. `replace_text`, `inject_text`, and
+  `place_image` raise `ValueError` if the paragraph has a deleted break, a
+  deletion or insertion spanning paragraphs, or a deleted table or
+  picture.
 
 ## [1.0.4] — 2026-12-22
 

@@ -60,6 +60,12 @@ doc.save("out.hwp")
 | `replace_text(i, text)` | the paragraph has text you want to overwrite | rewrites the whole paragraph |
 | `swap_in_para_text(i, old, new)` | a substring swap (checkboxes `□ → ☑`) | replaces the first occurrence |
 
+## Files with tracked changes
+
+For `.hwp` files, hwpkit reads and edits only `BodyText`, which does not contain deleted words. For `.hwpx` files, hwpkit skips deleted text whether the markers are inside or outside `hp:t`, and joins paragraphs when their break was deleted. Unmatched markers are ignored: they do not cause text to be dropped or paragraphs to be joined. `HwpxFile` paragraph indexes still match the lines returned by `extract_text_from_hwpx`, but shift from 1.0.4 in files with deleted paragraphs or tables because those items no longer count.
+
+In `.hwpx` files, `swap_in_para_text` skips deleted text and leaves markers in place. `replace_text` and `inject_text` accept changes that start and end within the paragraph they rewrite, removing its deleted text and markers without affecting changes in other paragraphs. `place_image` only adds a picture and leaves deleted text and markers in place. `replace_text`, `inject_text`, and `place_image` raise `ValueError` if the paragraph has a deleted break, a deletion or insertion spanning paragraphs, or a deleted table or picture. Accept or reject the changes in Hancom Office first, or use `swap_in_para_text` if you only need to swap text.
+
 ## Stamp a seal / signature
 
 ```python

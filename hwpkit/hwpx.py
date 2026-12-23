@@ -54,32 +54,144 @@ def _localname(tag) -> str:
 _INLINE_TEXT = {"lineBreak": "\n", "tab": "\t", "nbSpace": " ", "fwSpace": " "}
 
 
-def _t_text(el) -> str:
-    """The text of an <hp:t>: its character data plus the line breaks, tabs
-    and fixed spaces written as child elements."""
-    out = [el.text or ""]
+_MARKERS = ("deleteBegin", "deleteEnd", "insertBegin", "insertEnd")
+
+
+def _paired_markers(root):
+    """The tracked-change markers of a section that have their other half. A
+    beginning with no end, or an end with no beginning, marks nothing, so a
+    damaged file never loses or joins text because of it."""
+    opened, paired = {}, set()
+    for el in root.iter():
+        if not isinstance(el.tag, str) or _localname(el.tag) not in _MARKERS:
+            continue
+        name = _localname(el.tag)
+        key = (name.startswith("delete"), el.get("Id"))
+        if name.endswith("Begin"):
+            opened[key] = el
+        elif key in opened:
+            paired.update((opened.pop(key), el))
+    return paired
+
+
+class _Tracked:
+    """The tracked-change ranges open at a point in a section, by id."""
+
+    def __init__(self, paired=frozenset()):
+        self.paired = paired
+        self.deleted, self.inserted = set(), set()
+        self.break_deleted = False      # a deletion that takes its paragraph break ended
+
+    def mark(self, el) -> bool:
+        """True if `el` is a tracked-change marker, after taking note of it."""
+        name = _localname(el.tag)
+        if name not in _MARKERS:
+            return False
+        if el in self.paired:
+            ranges = self.deleted if name.startswith("delete") else self.inserted
+            if name.endswith("Begin"):
+                ranges.add(el.get("Id"))
+            else:
+                ranges.discard(el.get("Id"))
+                if name == "deleteEnd" and el.get("paraend") == "1":
+                    self.break_deleted = True
+        return True
+
+
+def _t_pieces(el, state):
+    """The text of an <hp:t> that is not deleted, as (element, attribute, text):
+    its character data, the line breaks, tabs and fixed spaces written as child
+    elements, and what follows them. `attribute` is "text" or "tail" for
+    character data and None for an element that stands for a character."""
+    if not state.deleted and el.text:
+        yield el, "text", el.text
     for child in el:
-        if isinstance(child.tag, str):          # not a comment or a PI
+        if isinstance(child.tag, str) and not state.mark(child):   # not a comment or a PI
             name = _localname(child.tag)
-            out.append(_INLINE_TEXT[name] if name in _INLINE_TEXT else _t_text(child))
-        out.append(child.tail or "")
-    return "".join(out)
+            if name not in _INLINE_TEXT:
+                yield from _t_pieces(child, state)
+            elif not state.deleted:
+                yield child, None, _INLINE_TEXT[name]
+        if not state.deleted and child.tail:
+            yield child, "tail", child.tail
 
 
-def _walk(el, lines, line=None):
-    """Document-order walk. Start a new line at every <hp:p> and add the text
-    of each <hp:t> to the line of the paragraph it belongs to, so text after a
-    table stays with the paragraph holding the table, not its last cell."""
-    name = _localname(el.tag)
-    if name == "p":
-        line = []
-        lines.append(line)
-    if name == "t":
-        if line is not None:
-            line.append(_t_text(el))
-        return
-    for child in el:
-        _walk(child, lines, line)
+class _Paragraph:
+    """One paragraph as a reader sees it. Usually one <hp:p>; more when tracked
+    changes deleted the breaks between them."""
+
+    def __init__(self, shared):
+        #: [(p element, visible pieces of one of its <hp:t>)], see _t_pieces
+        self.runs = []
+        self.first = None               # its first <hp:p>
+        self.has_text = False
+        self.shows_object = False
+        self.gone = False               # deleted whole: not a paragraph any more
+        #: a tracked change reaches past this paragraph or holds an object, so
+        #: rewriting the paragraph would break the change
+        self.shared = shared
+
+    def text(self) -> str:
+        return "".join(value for _p, pieces in self.runs for _el, _attr, value in pieces)
+
+
+def _paragraphs(root):
+    """The visible paragraphs of a section in document order.
+
+    Text a tracked change deleted is left out. A paragraph whose break was
+    deleted continues in the next one, and disappears if nothing is left of it.
+    """
+    state, found, open_below = _Tracked(_paired_markers(root)), [], {}
+
+    def walk(el, paragraph, p):
+        if not isinstance(el.tag, str):     # a comment or a PI
+            return
+        name = _localname(el.tag)
+        if name == "p":
+            start(el)
+            return
+        if name == "t":
+            if paragraph is not None:
+                pieces = list(_t_pieces(el, state))
+                paragraph.runs.append((p, pieces))
+                paragraph.has_text = paragraph.has_text or any(v for _e, _a, v in pieces)
+            return
+        if state.mark(el):
+            return
+        parent = el.getparent()
+        if (paragraph is not None and parent is not None and _localname(parent.tag) == "run"
+                and name != "secPr"):   # a table, picture, footnote, ... in a run
+            if state.deleted:
+                paragraph.shared = True
+            elif name != "ctrl":
+                paragraph.shows_object = True
+        for child in el:
+            walk(child, paragraph, p)
+
+    def start(p):
+        parent = p.getparent()
+        paragraph = open_below.pop(parent, None)
+        if paragraph is None:
+            paragraph = _Paragraph(bool(state.deleted or state.inserted))
+            paragraph.first = p
+            found.append(paragraph)
+        else:
+            paragraph.shared = True
+        broke_before, state.break_deleted = state.break_deleted, False
+        for child in p:
+            walk(child, paragraph, p)
+        deleted_break = state.break_deleted or bool(state.deleted)
+        state.break_deleted = broke_before
+        if deleted_break or state.inserted:
+            paragraph.shared = True
+        if deleted_break:
+            if paragraph.shows_object or paragraph.has_text:
+                open_below[parent] = paragraph          # the next one continues it
+            else:
+                paragraph.gone = True
+
+    walk(root, None, None)
+    return [paragraph for paragraph in found if not paragraph.gone]
 
 
 def extract_text_from_hwpx(path: str) -> str:
@@ -95,12 +207,8 @@ def extract_text_from_hwpx(path: str) -> str:
         lines = []
         for name in sections:
             root = etree.fromstring(zf.read(name))
-            _walk(root, lines)
-    return "\n".join("".join(parts) for parts in lines)
-
-
-def _p_tag():
-    return "{%s}p" % HP_NS
+            lines += [paragraph.text() for paragraph in _paragraphs(root)]
+    return "\n".join(lines)
 
 
 def _own_t_elements(p):
@@ -143,8 +251,20 @@ def _drop_linesegs(p):
             q.remove(arr)
 
 
-def _para_text(p) -> str:
-    return "".join(_t_text(t) for t in _own_t_elements(p))
+def _own_markers(p):
+    """The tracked-change markers of paragraph `p` outside its <hp:t> elements."""
+    res = []
+
+    def rec(el):
+        for child in el:
+            ln = _localname(child.tag)
+            if ln in _MARKERS:
+                res.append(child)
+            elif ln not in ("p", "t"):
+                rec(child)
+
+    rec(p)
+    return res
 
 
 def _set_t_text(t, text: str):
@@ -173,6 +293,11 @@ class HwpxFile:
     table-cell paragraphs included), matching `hwpkit.records.index_paragraphs`.
     There is no layout cache to invalidate — Hancom recomputes from the XML.
 
+    In a file with tracked changes the paragraphs are the ones a reader sees,
+    the same as `extract_text_from_hwpx` returns. Where a change reaches past
+    its paragraph, only `swap_in_para_text` can edit that paragraph; the other
+    editing methods raise ValueError.
+
         from hwpkit.hwpx import HwpxFile
         doc = HwpxFile.open("form.hwpx")
         doc.replace_text(12, "홍길동")
@@ -188,7 +313,7 @@ class HwpxFile:
         self._sections = []         # [(entry_index, lxml_root)]
         self._trees = {}            # entry_index -> lxml_root (sections + hpf)
         self._modified = set()      # entry indices whose XML changed
-        self._paras = []            # [(section_pos, p_element)] doc order
+        self._paras = []            # [(section_pos, _Paragraph)] doc order
         self._hpf_ei = None         # entry index of Contents/content.hpf
         self._hpf_root = None
         self._load()
@@ -214,39 +339,52 @@ class HwpxFile:
         # sort sections by numeric order, then index every paragraph
         self._sections.sort(key=lambda er: _section_order(self._entries[er[0]][0].filename))
         for spos, (_ei, root) in enumerate(self._sections):
-            for p in root.iter(_p_tag()):
-                self._paras.append((spos, p))
+            for paragraph in _paragraphs(root):
+                self._paras.append((spos, paragraph))
 
     # -- inspection -------------------------------------------------------- #
     def __len__(self):
         return len(self._paras)
 
     def paragraph_text(self, index: int) -> str:
-        return _para_text(self._paras[index][1])
+        return self._paras[index][1].text()
 
     def paragraphs(self):
         """Yield (index, text) for every paragraph — the HWPX analogue of
         `records.describe`, for locating which index is which form field."""
-        for i, (_s, p) in enumerate(self._paras):
-            yield i, _para_text(p)
+        for i, (_s, paragraph) in enumerate(self._paras):
+            yield i, paragraph.text()
 
     def describe(self) -> str:
         return "\n".join(f"P{i:3d}: {text[:70]!r}" for i, text in self.paragraphs())
 
     # -- edits ------------------------------------------------------------- #
+    def _whole(self, index: int):
+        """(section position, <hp:p>) of a paragraph that can be rewritten."""
+        spos, paragraph = self._paras[index]
+        if paragraph.shared:
+            raise ValueError(
+                f"P{index} holds part of a tracked change that rewriting it would break; "
+                "accept or reject the changes in Hancom Office first, or use swap_in_para_text")
+        return spos, paragraph.first
+
     def _set_text(self, index: int, text: str):
         etree = self._etree
-        spos, p = self._paras[index]
+        spos, p = self._whole(index)
+        for marker in _own_markers(p):      # the new text must not sit inside one
+            marker.getparent().remove(marker)
         ts = _own_t_elements(p)
         if ts:
-            _set_t_text(ts[0], text)
+            first = ts[0]
             for extra in ts[1:]:
                 extra.getparent().remove(extra)
         else:
             run = p.find("{%s}run" % HP_NS)
             if run is None:
                 run = etree.SubElement(p, "{%s}run" % HP_NS)
-            _set_t_text(etree.SubElement(run, "{%s}t" % HP_NS), text)
+            first = etree.SubElement(run, "{%s}t" % HP_NS)
+        _set_t_text(first, text)
+        self._paras[index][1].runs = [(p, list(_t_pieces(first, _Tracked())))]
         _drop_linesegs(p)
         self._modified.add(self._sections[spos][0])
 
@@ -265,23 +403,23 @@ class HwpxFile:
     def swap_in_para_text(self, index: int, old: str, new: str):
         """Replace the first occurrence of `old` with `new` inside paragraph
         `index` (e.g. a checkbox □ → ☑). `old` must lie within a single
-        stretch of text: not across runs, line breaks or tabs."""
+        stretch of text: not across runs, line breaks or tabs. Text deleted by
+        a tracked change is never matched."""
         if "\n" in new or "\r" in new or "\t" in new:
             raise ValueError("swap_in_para_text cannot insert a line break or tab")
-        spos, p = self._paras[index]
-        for t in _own_t_elements(p):
-            # the character data before the first child, then after each one
-            pieces = [(t, "text")] + [(child, "tail") for child in t.iter() if child is not t]
-            for el, attr in pieces:
-                value = getattr(el, attr)
-                if value and old in value:
-                    setattr(el, attr, value.replace(old, new, 1))
+        spos, paragraph = self._paras[index]
+        for p, pieces in paragraph.runs:            # deleted text is not among them
+            for i, (el, attr, value) in enumerate(pieces):
+                if attr and old in value:
+                    replaced = value.replace(old, new, 1)
+                    setattr(el, attr, replaced)
+                    pieces[i] = (el, attr, replaced)
                     # character positions, counted in UTF-16 units, moved
                     if len(new.encode("utf-16-le")) != len(old.encode("utf-16-le")):
                         _drop_linesegs(p)
                     self._modified.add(self._sections[spos][0])
                     return
-            if old in _t_text(t):
+            if old in "".join(value for _el, _attr, value in pieces):
                 raise ValueError(
                     f"P{index}: {old!r} spans inline elements; not a simple swap")
         raise ValueError(f"P{index} does not contain {old!r}")
@@ -374,6 +512,7 @@ class HwpxFile:
             raise ImportError("image insertion needs Pillow — `pip install hwpkit[image]`")
         with Image.open(image_path) as img:  # close it, or Windows keeps the file locked
             px_w, px_h = img.size
+        spos, p = self._whole(paragraph_index)      # before anything is added
         ext = image_path.rsplit(".", 1)[-1].lower()
         nw, nh = px_w * PX_TO_HWPUNIT, px_h * PX_TO_HWPUNIT
         if width_mm:
@@ -393,7 +532,6 @@ class HwpxFile:
             self._entries.append((zi, f.read()))
 
         # anchor a <hp:pic> inside a new run in the target paragraph
-        spos, p = self._paras[paragraph_index]
         existing = p.findall("{%s}run" % HP_NS)
         char_id = existing[0].get("charPrIDRef") if existing else "0"
         run = self._etree.SubElement(p, "{%s}run" % HP_NS)
