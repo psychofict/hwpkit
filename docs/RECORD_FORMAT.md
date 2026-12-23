@@ -62,12 +62,18 @@ A paragraph is this sequence of records in order:
 | Tag    | Name             | Notes |
 |--------|------------------|-------|
 | `0x42` | `PARA_HEADER`    | First 4 bytes = char count (uint32). High bit `0x80000000` is a "control paragraph" flag — preserve it when updating count. |
-| `0x43` | `PARA_TEXT`      | UTF-16LE bytes. Use `\n` for soft line breaks, `\r` only as paragraph terminator. Char count must equal `len(text + "\r")`. |
+| `0x43` | `PARA_TEXT`      | UTF-16LE bytes. Use `\n` for soft line breaks, `\r` only as paragraph terminator. The char count is in UTF-16 code units, terminator included (see below). |
 | `0x44` | `PARA_CHAR_SHAPE`| List of `(start_pos, shape_id)` pairs. A single `(0, shape_id)` entry remains valid for any new char count — Hancom inherits the shape. |
 | `0x45` | `PARA_LINE_SEG`  | Cached line layout. See [GOTCHAS.md §2](GOTCHAS.md#2-why-does-my-injected-text-render-as-a-smashed-single-line). |
 
 Other tags encountered in BodyText: `0x47` `CTRL_HEADER`, `0x48`
 `LIST_HEADER`, `0x4D` `TABLE`.
+
+## Control characters in PARA_TEXT
+
+Codes below 32 are controls. Character controls take one UTF-16 code unit: `0x00`, `0x0A` (line break), `0x0D` (paragraph end), `0x18` (hyphen), and `0x1E` and `0x1F` (fixed spaces). Codes 1–23 except `0x0A` and `0x0D` take eight units: the code, six units of data, then the same code. Inline controls (4 field end, 5–7, 8 title mark, 9 tab, 19–20) have no record of their own. Extended controls (1, 2 section/column definition, 3 field start, 11 table or drawing object, 12, 14–18, 21–23) each have a `CTRL_HEADER` record under the paragraph, in text order.
+
+The `PARA_HEADER` mask at offset 4 has bit `n` set when control `n` appears in the text, excluding the paragraph end. The character count counts UTF-16 code units. Sources: pyhwp 0.1b15 and hwplib (read), checked against three public government forms.
 
 ## Empty paragraph
 
@@ -121,7 +127,7 @@ touches **three** places — the CFB container, DocInfo, and BodyText.
 
 ### 1. CFB container — the bytes
 
-The image bytes live in a stream `BinData/BIN%04d.<ext>` (decimal id,
+The image bytes live in a stream `BinData/BIN%04X.<ext>` (hexadecimal id,
 original extension preserved — e.g. `BIN0003.png`). Compression follows
 the `BIN_DATA` record's attribute bits (below); with the default the
 stream is raw-deflate like every other stream. Adding this stream means
@@ -139,7 +145,7 @@ absent). See [GOTCHAS.md §1](GOTCHAS.md#1-why-does-my-edited-hwp-open-as-corrup
   | Offset | Type | Field |
   |--------|------|-------|
   | 0 | uint16 | `attr` — `0x0001` = type *embedding*. Low nibble = type (0 link / 1 embed / 2 storage); bits 4–5 = compress (0 default / 1 force / 2 none). |
-  | 2 | uint16 | `bin_id` — matches the `%04d` in the stream name |
+  | 2 | uint16 | `bin_id` — matches the `%04X` in the stream name |
   | 4 | uint16 | `ext_len` — extension length in UTF-16 code units |
   | 6 | UTF-16LE | extension, e.g. `png` |
 

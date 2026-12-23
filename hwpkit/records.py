@@ -35,6 +35,95 @@ TAG_PARA_LINE_SEG = 0x45
 LINESEG_SIZE = 36
 LINESEG_FLAGS_DEFAULT = 0x00060000  # bits 17+18: line_head + line_tail
 
+# Codes below 32 in PARA_TEXT are controls. A "character" control takes one
+# UTF-16 code unit; an inline or extended control takes eight (the code, six
+# units of data, the code again). An extended control also has a CTRL_HEADER
+# record under its paragraph, in the same order as in the text.
+_TAB = 0x09
+_PARA_END = 0x0D
+_WIDE = frozenset(range(1, 24)) - {0x0A, _PARA_END}
+_EXTENDED = _WIDE - {4, 5, 6, 7, 8, _TAB, 19, 20}
+# What new text may hold: tab, line breaks, soft hyphen, the two fixed spaces.
+_TEXT_CONTROLS = frozenset({_TAB, 0x0A, _PARA_END, 0x18, 0x1E, 0x1F})
+# A new tab: width 4000 HWPUNIT (recomputed with the layout), no leader.
+_TAB_CONTROL = struct.pack("<HIBB6xH", _TAB, 4000, 0, 0, _TAB)
+
+
+def _is_tab_control(chunk: bytes) -> bool:
+    """True if `chunk` is an eight-unit tab: width (below 2**24), leader and
+    type (small codes), six more bytes and the closing tab code.
+
+    hwpkit 1.0.4 and earlier stored a tab as one code unit; what follows such a
+    tab is ordinary text, which fails these tests and is read as text.
+    """
+    return (len(chunk) == 16 and chunk[14:16] == chunk[0:2]
+            and chunk[5] == 0 and chunk[6] < 32 and chunk[7] < 32)
+
+
+def _tokens(body: bytes):
+    """Split a PARA_TEXT body into (code, start, end): one entry per control
+    or per UTF-16 code unit of ordinary text (code None)."""
+    i, n = 0, len(body) - (len(body) % 2)
+    while i < n:
+        unit = body[i] | (body[i + 1] << 8)
+        wide = unit in _WIDE
+        if unit == _TAB and not _is_tab_control(body[i:i + 16]):
+            wide = False
+        end = min(i + (16 if wide else 2), n)
+        yield (unit if unit < 32 else None), i, end
+        i = end
+
+
+def _encode_text(text: str) -> bytes:
+    """`text` as it is stored in PARA_TEXT: UTF-16LE, a tab as a control."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    bad = sorted({c for c in text if ord(c) < 32 and ord(c) not in _TEXT_CONTROLS})
+    if bad:
+        raise ValueError(f"text holds control characters a .hwp cannot store: {bad!r}")
+    return _TAB_CONTROL.join(part.encode("utf-16-le") for part in text.split("\t"))
+
+
+def _controls(body: bytes):
+    """The controls a paragraph keeps when its text is replaced (tables,
+    pictures, section and column definitions, fields, ...), as two byte
+    strings: those before the first character of text, and the rest."""
+    before, after, seen_text = bytearray(), bytearray(), False
+    for code, start, end in _tokens(body):
+        if code in _WIDE and code != _TAB:
+            (after if seen_text else before).extend(body[start:end])
+        elif code != _PARA_END:
+            seen_text = True
+    return bytes(before), bytes(after)
+
+
+def _control_mask(body: bytes) -> int:
+    """PARA_HEADER's control mask: bit n set when control n is in the text.
+    The paragraph end is not counted."""
+    mask = 0
+    for code, _start, _end in _tokens(body):
+        if code is not None and code != _PARA_END:
+            mask |= 1 << code
+    return mask
+
+
+def _set_para_text(records, para_record_index, body: bytes):
+    """Store `body` as the paragraph's PARA_TEXT and bring the character
+    count (UTF-16 code units) and control mask in PARA_HEADER up to date."""
+    para = records[para_record_index]
+    header = bytearray(para["body"])
+    high_bit = struct.unpack_from("<I", header, 0)[0] & 0x80000000
+    struct.pack_into("<I", header, 0, high_bit | (len(body) // 2))
+    if len(header) >= 8:
+        struct.pack_into("<I", header, 4, _control_mask(body))
+    para["body"] = bytes(header)
+
+    pt_idx = _para_text_after(records, para_record_index)
+    if pt_idx is None:
+        pt_idx = para_record_index + 1
+        records.insert(pt_idx, {"tag": TAG_PARA_TEXT, "level": para["level"] + 1,
+                                "offset": -1})
+    _set_record_body(records[pt_idx], body)
+
 
 def decompress(stream_bytes: bytes) -> bytes:
     """HWP BodyText / DocInfo streams are raw deflate (no zlib header)."""
@@ -217,23 +306,32 @@ def _invalidate_layout(records, para_record_index):
 
 
 def swap_in_para_text(records, paragraph_index, old: str, new: str):
-    """Replace UTF-16LE bytes of `old` with `new` inside paragraph N's
-    PARA_TEXT. Requires len(old) == len(new) so byte length is preserved
-    and the cached PARA_LINE_SEG remains valid (no dummy needed).
+    """Replace the first occurrence of `old` with `new` in the text of
+    paragraph N. Both must take the same number of UTF-16 code units, so the
+    character positions do not move and the cached PARA_LINE_SEG stays valid;
+    for the same reason neither may hold a line break or a tab. Only the text
+    is searched, never the data inside a control.
     """
-    if len(old) != len(new):
+    if any(c in old + new for c in "\t\r\n"):
+        raise ValueError("swap_in_para_text cannot add or remove a line break or tab")
+    old_b, new_b = _encode_text(old), _encode_text(new)
+    if len(old_b) != len(new_b):
         raise ValueError("swap_in_para_text requires equal-length strings")
-    para_indices = index_paragraphs(records)
-    pr_idx = para_indices[paragraph_index]
+    pr_idx = index_paragraphs(records)[paragraph_index]
     pt_idx = _para_text_after(records, pr_idx)
     if pt_idx is None:
         raise ValueError(f"P{paragraph_index} has no PARA_TEXT to swap in")
-    old_b = old.encode("utf-16-le")
-    new_b = new.encode("utf-16-le")
     body = records[pt_idx]["body"]
-    if old_b not in body:
-        raise ValueError(f"P{paragraph_index} PARA_TEXT does not contain {old!r}")
-    records[pt_idx]["body"] = body.replace(old_b, new_b, 1)
+    # a match may start on any character, and may not run into a wide control
+    wide = [(a, b) for code, a, b in _tokens(body) if code in _WIDE]
+    for code, at, _end in _tokens(body):
+        stop = at + len(old_b)
+        if (code in _WIDE or body[at:stop] != old_b
+                or any(a < stop and at < b for a, b in wide)):
+            continue
+        _set_para_text(records, pr_idx, body[:at] + new_b + body[stop:])
+        return
+    raise ValueError(f"P{paragraph_index} PARA_TEXT does not contain {old!r}")
 
 
 def inject_text(records, paragraph_index, text: str):
@@ -243,77 +341,41 @@ def inject_text(records, paragraph_index, text: str):
     \\n for soft line breaks inside the paragraph. The cached PARA_LINE_SEG
     is replaced with a 36-byte dummy so Hancom recomputes layout.
     """
-    para_indices = index_paragraphs(records)
-    pr_idx = para_indices[paragraph_index]
-    para = records[pr_idx]
-    body = bytearray(para["body"])
-    chars_raw = struct.unpack_from("<I", body, 0)[0]
-    high_bit = chars_raw & 0x80000000
-    chars_count = chars_raw & 0x7FFFFFFF
-    if chars_count != 1:
+    pr_idx = index_paragraphs(records)[paragraph_index]
+    chars = struct.unpack_from("<I", records[pr_idx]["body"], 0)[0] & 0x7FFFFFFF
+    if chars != 1:
         raise ValueError(
-            f"P{paragraph_index} is not an empty paragraph (chars={chars_count})"
+            f"P{paragraph_index} is not an empty paragraph (chars={chars})"
         )
-    text_clean = text.replace("\r\n", "\n").replace("\r", "\n")
-    payload = text_clean + "\r"
-    new_chars = len(payload)
-    new_chars_raw = (high_bit) | (new_chars & 0x7FFFFFFF)
-    struct.pack_into("<I", body, 0, new_chars_raw)
-    para["body"] = bytes(body)
-    new_pt = {
-        "tag": TAG_PARA_TEXT,
-        "level": para["level"] + 1,
-        "size": new_chars * 2,
-        "header_len": 4,
-        "body": payload.encode("utf-16-le"),
-        "offset": -1,
-    }
-    if new_pt["size"] >= 0xFFF:
-        new_pt["force_extended_header"] = True
-        new_pt["header_len"] = 8
-    pt_idx = _para_text_after(records, pr_idx)
-    if pt_idx is not None:
-        records[pt_idx] = new_pt
-    else:
-        records.insert(pr_idx + 1, new_pt)
-    if new_chars > 1:
+    body = _encode_text(text) + b"\r\x00"
+    _set_para_text(records, pr_idx, body)
+    if len(body) > 2:
         _invalidate_layout(records, pr_idx)
 
 
 def replace_text(records, paragraph_index, text: str):
-    """Rewrite a paragraph's PARA_TEXT body entirely. Falls through to
-    inject_text if the paragraph has no PARA_TEXT yet.
+    """Rewrite the text of paragraph N. Falls through to inject_text if the
+    paragraph has no PARA_TEXT yet.
+
+    Controls in the paragraph (a table, a picture, the section definition, a
+    field) are kept: those that stood before the old text stay before the
+    new text, the others follow it.
 
     WARNING: do not call with text="" on a paragraph that originally had
     non-empty PARA_TEXT. The resulting (chars=1, PARA_TEXT=\\r) state opens
     fine in isolation but can corrupt the file when combined with other
     table-cell edits. Use " " or "—" as a placeholder instead.
     """
-    para_indices = index_paragraphs(records)
-    pr_idx = para_indices[paragraph_index]
-    para = records[pr_idx]
+    pr_idx = index_paragraphs(records)[paragraph_index]
     pt_idx = _para_text_after(records, pr_idx)
     if pt_idx is None:
         inject_text(records, paragraph_index, text)
         return
-    text_clean = text.replace("\r\n", "\n").replace("\r", "\n")
-    payload = text_clean + "\r"
-    new_chars = len(payload)
-    body = bytearray(para["body"])
-    chars_raw = struct.unpack_from("<I", body, 0)[0]
-    high_bit = chars_raw & 0x80000000
-    struct.pack_into("<I", body, 0, high_bit | (new_chars & 0x7FFFFFFF))
-    para["body"] = bytes(body)
-    records[pt_idx]["body"] = payload.encode("utf-16-le")
-    records[pt_idx]["size"] = new_chars * 2
-    if new_chars * 2 >= 0xFFF:
-        records[pt_idx]["force_extended_header"] = True
-        records[pt_idx]["header_len"] = 8
-    else:
-        records[pt_idx].pop("force_extended_header", None)
-        records[pt_idx]["header_len"] = 4
+    before, after = _controls(records[pt_idx]["body"])
+    body = before + _encode_text(text) + after + b"\r\x00"
+    _set_para_text(records, pr_idx, body)
     _collapse_char_shapes(records, pr_idx)
-    if new_chars > 1:
+    if len(body) > 2:
         _invalidate_layout(records, pr_idx)
 
 
@@ -342,43 +404,33 @@ def extract_text(records) -> str:
 def _extract_para_text(body: bytes) -> str:
     """Decode a PARA_TEXT body to plain text, stripping inline controls.
 
-    PARA_TEXT mixes literal UTF-16 characters with inline controls:
-      - 0x01..0x17 (except tab/LF/CR) are 'extended' controls that span
-        8 UTF-16 code units (16 bytes) — open ctrl_id + 6 payload units
-        + matching close ctrl_id. Skip the whole span. Covers section
-        defs, fields, table/drawing refs, header/footer refs, footnotes,
-        autonumber, page-number ctrl, bookmarks, overlapping ruby, etc.
-      - 0x09 = tab, 0x0A = soft line break, 0x0D = paragraph terminator
-      - 0x18 = soft hyphen (drop), 0x1E / 0x1F = fixed-width space → " "
-      - 0x00 = padding (drop)
-
-    We walk in code-unit space (not Python codepoint space) so the
-    16-byte extended-control width is honored even if surrogate pairs
-    appear in the paragraph.
+    A tab (0x09) is an eight-unit inline control and becomes \\t. 0x0A (soft
+    line break) and 0x0D (paragraph end) become \\n, the fixed-width spaces
+    0x1E and 0x1F a space; soft hyphens and padding are dropped, and so is
+    every other inline or extended control (section and table references,
+    fields, footnotes, bookmarks, ...).
     """
-    out = []
-    i = 0
-    n = len(body) - (len(body) % 2)
-    while i < n:
-        cu = body[i] | (body[i + 1] << 8)
-        if cu == 0x09:
-            out.append("\t"); i += 2; continue
-        if cu in (0x0A, 0x0D):
-            out.append("\n"); i += 2; continue
-        if cu in (0x1E, 0x1F):
-            out.append(" "); i += 2; continue
-        if cu in (0x00, 0x18):
-            i += 2; continue
-        if 0x01 <= cu <= 0x17:
-            # Extended inline control: 8 code units total (16 bytes).
-            i += 16; continue
-        if 0xD800 <= cu <= 0xDBFF and i + 4 <= n:
-            # High surrogate — pair with the following low surrogate.
-            out.append(body[i:i + 4].decode("utf-16-le", errors="replace"))
-            i += 4
-        else:
-            out.append(body[i:i + 2].decode("utf-16-le", errors="replace"))
-            i += 2
+    out, text_from = [], None
+    end = 0
+
+    def flush(upto):
+        if text_from is not None:
+            out.append(body[text_from:upto].decode("utf-16-le", errors="replace"))
+
+    for code, start, end in _tokens(body):
+        if code is None:
+            if text_from is None:
+                text_from = start
+            continue
+        flush(start)
+        text_from = None
+        if code == _TAB:
+            out.append("\t")
+        elif code in (0x0A, _PARA_END):
+            out.append("\n")
+        elif code in (0x1E, 0x1F):
+            out.append(" ")
+    flush(end)
     return "".join(out).rstrip("\n")
 
 

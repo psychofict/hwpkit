@@ -66,6 +66,20 @@ def test_extract_text_tab():
     assert R.extract_text(R.parse(raw)) == "ab\tcd"
 
 
+def test_extract_text_tab_as_hancom_stores_it():
+    # a tab is an inline control: the code, width, leader, type, 6 bytes, the code
+    tab = struct.pack("<HIBB6sH", 9, 2840, 0, 1, b" \x00" * 3, 9)
+    body = "ab".encode("utf-16-le") + tab + "cd\r".encode("utf-16-le")
+    raw = _para(13, body)
+    assert R.extract_text(R.parse(raw)) == "ab\tcd"
+
+
+def test_extract_text_one_unit_tabs_written_by_old_hwpkit():
+    # two one-unit tabs six characters apart look like one eight-unit control
+    raw = _para(11, "a\t123456\tb\r".encode("utf-16-le"))
+    assert R.extract_text(R.parse(raw)) == "a\t123456\tb"
+
+
 def test_extract_text_fixed_width_space():
     # 0x1E is HWP's fixed-width space → renders as " "
     body = "a".encode("utf-16-le") + b"\x1e\x00" + "b\r".encode("utf-16-le")

@@ -1,13 +1,11 @@
 """Tests for .hwpx (OWPML) text extraction.
 
-A minimal .hwpx is built in-test, so these run without any fixture (lxml
-must be installed — it's the hwpx extra). An optional real-file check is
-gated on HWPKIT_HWPX_FIXTURE.
+A minimal .hwpx is built in-test (lxml must be installed: it is the hwpx
+extra). The whole-document checks use the `hwpx_fixture` of conftest.py.
 """
 
 from __future__ import annotations
 
-import os
 import zipfile
 
 import pytest
@@ -269,28 +267,21 @@ def test_place_image_native_size_and_id_increment(tmp_path):
 
 
 # --------------------------------------------------------------------------- #
-#  optional real-file check                                                     #
+#  whole-document check (synthetic, or HWPKIT_HWPX_FIXTURE)                     #
 # --------------------------------------------------------------------------- #
-HWPX_FIXTURE = os.environ.get("HWPKIT_HWPX_FIXTURE")
-
-
-@pytest.mark.skipif(not HWPX_FIXTURE or not os.path.exists(HWPX_FIXTURE),
-                    reason="set HWPKIT_HWPX_FIXTURE=path/to/file.hwpx to enable")
-def test_real_hwpx_has_substantial_text():
-    text = hwpx.extract_text_from_hwpx(HWPX_FIXTURE)
+def test_real_hwpx_has_substantial_text(hwpx_fixture):
+    text = hwpx.extract_text_from_hwpx(hwpx_fixture)
     assert len(text) > 500
     assert "\n" in text
 
 
-@pytest.mark.skipif(not HWPX_FIXTURE or not os.path.exists(HWPX_FIXTURE),
-                    reason="set HWPKIT_HWPX_FIXTURE=path/to/file.hwpx to enable")
-def test_real_hwpx_edit_roundtrip(tmp_path):
-    """Edit one paragraph of a real Hancom .hwpx, save, reopen: the edit
+def test_real_hwpx_edit_roundtrip(tmp_path, hwpx_fixture):
+    """Edit one paragraph of a whole .hwpx, save, reopen: the edit
     sticks and the rest of the (large) document is preserved."""
     out = str(tmp_path / "edited.hwpx")
-    doc = hwpx.HwpxFile.open(HWPX_FIXTURE)
+    doc = hwpx.HwpxFile.open(hwpx_fixture)
     n_before = len(doc)
-    full_before = hwpx.extract_text_from_hwpx(HWPX_FIXTURE)
+    full_before = hwpx.extract_text_from_hwpx(hwpx_fixture)
     # pick the first non-empty paragraph and overwrite it with a sentinel
     target = next(i for i, t in doc.paragraphs() if t.strip())
     doc.replace_text(target, "○HWPKIT_SENTINEL○")

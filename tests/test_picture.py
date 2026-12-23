@@ -1,14 +1,13 @@
 """Tests for hwpkit.picture (image insertion).
 
 The DocInfo / record-patching / anchoring logic is verified structurally
-here. The end-to-end test is gated on HWPKIT_FIXTURE and proves the output
-re-validates as a CFB and re-parses as records — but whether Hancom
+here. The end-to-end test runs on `hwp_fixture` (synthetic, or HWPKIT_FIXTURE) and
+proves the output re-validates as a CFB and re-parses as records — but whether Hancom
 *renders* the picture must be checked by opening the file in Hancom.
 """
 
 from __future__ import annotations
 
-import os
 import struct
 
 import pytest
@@ -123,18 +122,10 @@ def test_anchor_picture_into_empty_paragraph():
 
 
 # --------------------------------------------------------------------------- #
-#  end-to-end (needs a fixture); Hancom render still must be checked by hand    #
+#  end-to-end on a whole file; Hancom render still must be checked by hand      #
 # --------------------------------------------------------------------------- #
-FIXTURE = os.environ.get("HWPKIT_FIXTURE")
-requires_fixture = pytest.mark.skipif(
-    not FIXTURE or not os.path.exists(FIXTURE),
-    reason="set HWPKIT_FIXTURE=path/to/file.hwp to enable",
-)
-
-
-@requires_fixture
-def test_place_image_end_to_end_structural(tmp_path):
-    """place_image on a real template: the output must (a) re-validate as a CFB
+def test_place_image_end_to_end_structural(tmp_path, hwp_fixture):
+    """place_image on a whole file: the output must (a) re-validate as a CFB
     via olefile, (b) gain a BinData stream, (c) have DocInfo BinData count
     bumped, (d) re-parse cleanly as records. (Hancom-render check is manual.)"""
     import olefile
@@ -147,13 +138,13 @@ def test_place_image_end_to_end_structural(tmp_path):
     out = str(tmp_path / "with_image.hwp")
 
     # bindata count before
-    e0 = cfb.load(FIXTURE)
+    e0 = cfb.load(hwp_fixture)
     comp = file_header_compressed(e0)
     di0 = R.parse(R.decompress(e0[docinfo_sid(e0)].data) if comp else e0[docinfo_sid(e0)].data)
     idm0 = next(r for r in di0 if r["tag"] == P.TAG_ID_MAPPINGS)
     count0 = struct.unpack_from("<I", idm0["body"], 0)[0]
 
-    bin_id = P.place_image(FIXTURE, out, str(seal), paragraph_index=0, width_mm=30)
+    bin_id = P.place_image(hwp_fixture, out, str(seal), paragraph_index=0, width_mm=30)
 
     r = olefile.OleFileIO(out)  # independent CFB parser must accept it
     streams = {"/".join(s) for s in r.listdir(streams=True)}

@@ -59,8 +59,8 @@ Two public API styles, both supported (do not break either):
 ```bash
 pip install -e .[full]          # editable install with lxml + Pillow
 
-# Tests. Unit tests run with no fixture; integration tests need real files
-# (NOT committed — see Testing). Point env vars at local samples:
+# Tests need no files: tests/synthetic.py builds them. To run the fixture
+# tests on your own documents instead (never committed):
 HWPKIT_FIXTURE=/path/to/sample.hwp \
 HWPKIT_HWPX_FIXTURE=/path/to/sample.hwpx \
   python -m pytest -q
@@ -121,9 +121,9 @@ Code review rules are in `AGENTS.md`.
 ## Testing & verification
 
 - No `.hwp`/`.hwpx` fixtures are committed (`.gitignore`: `tests/fixtures/*.hwp*`).
-  Integration tests skip unless `HWPKIT_FIXTURE` / `HWPKIT_HWPX_FIXTURE` point at
-  local samples; unit tests (`test_records`, `test_charshape`, `test_cfb_add`,
-  the synthetic `test_hwpx` cases) run unconditionally.
+  Tests build their documents in code (`tests/synthetic.py`) and check saved files
+  with `tests/structure.py`; `HWPKIT_FIXTURE` / `HWPKIT_HWPX_FIXTURE` run the
+  fixture tests on a local sample instead.
 - **There is no local HWP renderer.** LibreOffice cannot open these files.
   Verify edits **structurally** — round-trip through `cfb` + re-parse, reopen the
   output with `olefile` (an independent CFB parser) — and for anything visual

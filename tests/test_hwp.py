@@ -1,14 +1,13 @@
 """Tests for the OO binary editor (hwpkit.hwp.HwpFile) and the unified
 open_document() dispatcher.
 
-HwpFile needs a real .hwp container, so its integration tests are gated on
-HWPKIT_FIXTURE (like test_roundtrip.py). The dispatcher's .hwpx branch is
-exercised with a synthetic file and needs lxml.
+HwpFile needs a whole .hwp container: its integration tests use the
+`hwp_fixture` of conftest.py (synthetic, or HWPKIT_FIXTURE). The dispatcher's
+.hwpx branch needs lxml.
 """
 
 from __future__ import annotations
 
-import os
 import zipfile
 
 import pytest
@@ -35,26 +34,17 @@ def test_open_document_dispatches_to_hwpxfile(tmp_path):
 
 
 # --------------------------------------------------------------------------- #
-#  real-file integration (needs a binary .hwp fixture)                          #
+#  whole-file integration                                                       #
 # --------------------------------------------------------------------------- #
-FIXTURE = os.environ.get("HWPKIT_FIXTURE")
-requires_fixture = pytest.mark.skipif(
-    not FIXTURE or not os.path.exists(FIXTURE),
-    reason="set HWPKIT_FIXTURE=path/to/file.hwp to enable",
-)
-
-
-@requires_fixture
-def test_open_document_returns_hwpfile_for_hwp():
-    doc = open_document(FIXTURE)
+def test_open_document_returns_hwpfile_for_hwp(hwp_fixture):
+    doc = open_document(hwp_fixture)
     assert isinstance(doc, HwpFile)
     assert len(doc) > 0
 
 
-@requires_fixture
-def test_hwpfile_text_edit_roundtrip(tmp_path):
+def test_hwpfile_text_edit_roundtrip(tmp_path, hwp_fixture):
     out = str(tmp_path / "edited.hwp")
-    doc = HwpFile.open(FIXTURE)
+    doc = HwpFile.open(hwp_fixture)
     n = len(doc)
     target = next(i for i, t in doc.paragraphs() if t.strip())
     doc.replace_text(target, "○HWPKIT_OO_SENTINEL○")
@@ -65,8 +55,7 @@ def test_hwpfile_text_edit_roundtrip(tmp_path):
     assert doc2.paragraph_text(target) == "○HWPKIT_OO_SENTINEL○"
 
 
-@requires_fixture
-def test_hwpfile_place_image(tmp_path):
+def test_hwpfile_place_image(tmp_path, hwp_fixture):
     pytest.importorskip("PIL")
     from PIL import Image
     from hwpkit import cfb, records as R
@@ -77,7 +66,7 @@ def test_hwpfile_place_image(tmp_path):
     Image.new("RGBA", (160, 64), (0, 0, 200, 255)).save(seal)
     out = str(tmp_path / "with_image.hwp")
 
-    doc = HwpFile.open(FIXTURE)
+    doc = HwpFile.open(hwp_fixture)
     bin_id = doc.place_image(0, str(seal), width_mm=25)
     doc.save(out)
 

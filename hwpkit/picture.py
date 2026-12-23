@@ -3,7 +3,7 @@
 Inserting a picture touches three places (see docs/RECORD_FORMAT.md
 "Embedded images" and docs/OBJECT_MODEL.md):
 
-  1. CFB container  — add a `BinData/BIN%04d.<ext>` stream (the bytes).
+  1. CFB container  — add a `BinData/BIN%04X.<ext>` stream (the bytes).
   2. DocInfo        — bump `ID_MAPPINGS[0]` (BinData count) and append a
                       `BIN_DATA` record pointing at the stream.
   3. BodyText       — clone a bundled, Hancom-authored picture-object
@@ -67,7 +67,7 @@ def _bindata_indices(di: List[dict]):
 def register_bindata(docinfo_records: List[dict], ext: str) -> int:
     """Register a new embedded binary in DocInfo: bump the BinData count in
     `ID_MAPPINGS` and append a `BIN_DATA` record (type=embedding). Returns the
-    new bin id (1-based, matches the `%04d` in the stream name). Mutates the
+    new bin id (1-based, hex `%04X` in the stream name). Mutates the
     record list in place.
     """
     # bump ID_MAPPINGS[0] (BinData count)
@@ -144,53 +144,50 @@ def build_picture_records(bin_id: int, native_w: int, native_h: int,
 
 def anchor_picture(section_records: List[dict], paragraph_index: int,
                    picture_records: List[dict]):
-    """Insert the GSO inline control into paragraph `paragraph_index` and place
-    the picture-object records after that paragraph's cached layout. Bumps the
-    paragraph char count by 8 and dummies its PARA_LINE_SEG. Mutates in place."""
-    para_starts = R.index_paragraphs(section_records)
-    pr_idx = para_starts[paragraph_index]
-    para = section_records[pr_idx]
-    para_level = para["level"]
+    """Insert the GSO inline control into paragraph `paragraph_index`, in front
+    of its text, and place the picture-object records in the same order among
+    the paragraph's other control records. Updates the character count, control
+    mask and character-shape positions and dummies PARA_LINE_SEG. Mutates in
+    place."""
+    pr_idx = R.index_paragraphs(section_records)[paragraph_index]
+    para_level = section_records[pr_idx]["level"]
 
-    # bump char count by the 8-code-unit control
-    body = bytearray(para["body"])
-    chars_raw = struct.unpack_from("<I", body, 0)[0]
-    high = chars_raw & 0x80000000
-    chars = chars_raw & 0x7FFFFFFF
-    struct.pack_into("<I", body, 0, high | ((chars + GSO_INLINE_CODE_UNITS) & 0x7FFFFFFF))
-    para["body"] = bytes(body)
+    pt_idx = R._para_text_after(section_records, pr_idx)
+    text = section_records[pt_idx]["body"] if pt_idx is not None else b"\x0d\x00"
+    # a section or column definition, a table, ... stay in front of the picture
+    before, _ = R._controls(text)
+    at = len(before) // 2
+    cs_idx = R._para_record_after(section_records, pr_idx, R.TAG_PARA_CHAR_SHAPE)
+    # the record itself, not its index: an empty paragraph gets a PARA_TEXT below
+    shapes = section_records[cs_idx] if cs_idx is not None else {"body": b""}
+    runs = bytearray(shapes["body"])
+    starts = range(0, len(runs) - 7, 8)
+    if any(struct.unpack_from("<I", runs, off)[0] > len(text) // 2 for off in starts):
+        raise ValueError(
+            f"P{paragraph_index}: a character shape starts past the end of the paragraph")
+    R._set_para_text(section_records, pr_idx, before + GSO_INLINE + text[len(before):])
 
-    # insert the control into PARA_TEXT (create one for an empty paragraph)
-    pt_idx = pr_idx + 1 if (pr_idx + 1 < len(section_records)
-                            and section_records[pr_idx + 1]["tag"] == R.TAG_PARA_TEXT) else None
-    if pt_idx is None:
-        pt_rec = _mkrec(R.TAG_PARA_TEXT, para_level + 1, GSO_INLINE + b"\x0d\x00")
-        section_records.insert(pr_idx + 1, pt_rec)
-        pt_idx = pr_idx + 1
-    else:
-        pt = section_records[pt_idx]
-        tb = pt["body"]
-        # place the control at the front, before any existing text/terminator
-        pt["body"] = GSO_INLINE + tb
-        pt["size"] = len(pt["body"])
-        if pt["size"] >= 0xFFF:
-            pt["force_extended_header"] = True
-            pt["header_len"] = 8
+    # runs that start at or after the picture move along with their text
+    for off in starts:
+        pos = struct.unpack_from("<I", runs, off)[0]
+        if pos and pos >= at:
+            struct.pack_into("<I", runs, off, pos + GSO_INLINE_CODE_UNITS)
+    shapes["body"] = bytes(runs)
 
     # dummy the PARA_LINE_SEG so Hancom recomputes layout (GOTCHAS §2)
     R._invalidate_layout(section_records, pr_idx)
 
-    # find the insertion point: after the host paragraph's layout records,
-    # before the next PARA_HEADER
+    # control records follow the order of the controls in the text
+    earlier = sum(1 for code, _a, _b in R._tokens(before) if code in R._EXTENDED)
     ins = pr_idx + 1
-    j = pr_idx + 1
-    while j < len(section_records) and section_records[j]["tag"] != R.TAG_PARA_HEADER:
-        if section_records[j]["tag"] in (R.TAG_PARA_TEXT, R.TAG_PARA_CHAR_SHAPE,
-                                         R.TAG_PARA_LINE_SEG):
-            ins = j + 1
-        j += 1
-    for k, rec in enumerate(picture_records):
-        section_records.insert(ins + k, rec)
+    while ins < len(section_records) and section_records[ins]["level"] > para_level:
+        r = section_records[ins]
+        if r["level"] == para_level + 1 and r["tag"] == TAG_CTRL_HEADER:
+            if earlier == 0:
+                break
+            earlier -= 1
+        ins += 1
+    section_records[ins:ins] = picture_records
 
 
 # --------------------------------------------------------------------------- #
@@ -234,11 +231,11 @@ def place_image(input_path: str, output_path: str, image_path: str,
     di_out = R.serialize(di)
     entries[di_sid].data = R.compress(di_out) if compressed else di_out
 
-    # ---- CFB: add the image bytes as BinData/BIN%04d.<ext> ----
+    # ---- CFB: add the image bytes as BinData/BIN%04X.<ext> ----
     raw_img = img_bytes(image_path)
     stream_data = R.compress(raw_img) if compressed else raw_img
     store = cfb.add_storage(entries, "BinData")
-    cfb.add_stream(entries, "BIN%04d.%s" % (bin_id, ext), stream_data, parent_sid=store)
+    cfb.add_stream(entries, "BIN%04X.%s" % (bin_id, ext), stream_data, parent_sid=store)
 
     # ---- BodyText: picture object + inline anchor ----
     sec_raw = entries[sec_sid].data

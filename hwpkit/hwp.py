@@ -129,7 +129,7 @@ class HwpFile:
             raw_img = f.read()
         data = R.compress(raw_img) if self.compressed else raw_img
         store = cfb.add_storage(self.entries, "BinData")
-        cfb.add_stream(self.entries, "BIN%04d.%s" % (bin_id, ext), data, parent_sid=store)
+        cfb.add_stream(self.entries, "BIN%04X.%s" % (bin_id, ext), data, parent_sid=store)
 
         spos, local, recs = self._locate(index)
         para_level = recs[R.index_paragraphs(recs)[local]]["level"]

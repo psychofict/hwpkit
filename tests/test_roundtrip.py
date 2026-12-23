@@ -1,41 +1,29 @@
-"""End-to-end CFB round-trip test against a real .hwp file.
+"""End-to-end CFB round-trip test against a whole .hwp file.
 
-Skipped unless the HWPKIT_FIXTURE env var points at an existing .hwp.
-Set this to one of your own templates locally to validate that:
+Runs on the synthetic document, or on your own template:
 
     HWPKIT_FIXTURE=/path/to/template.hwp pytest tests/test_roundtrip.py
 """
 
 from __future__ import annotations
 
-import os
-
-import pytest
-
 from hwpkit import cfb
-
-FIXTURE = os.environ.get("HWPKIT_FIXTURE")
-
-pytestmark = pytest.mark.skipif(
-    not FIXTURE or not os.path.exists(FIXTURE),
-    reason="set HWPKIT_FIXTURE=path/to/file.hwp to enable",
-)
 
 
 def _stream_set(ole):
     return {tuple(p) for p in ole.listdir()}
 
 
-def test_byte_identical_cfb_roundtrip(tmp_path):
-    """Load a real HWP, dump it without modification, then assert that
+def test_byte_identical_cfb_roundtrip(tmp_path, hwp_fixture):
+    """Load an HWP, dump it without modification, then assert that
     every stream is byte-identical when read back through olefile."""
     import olefile
 
     out = tmp_path / "rt.hwp"
-    entries = cfb.load(FIXTURE)
+    entries = cfb.load(hwp_fixture)
     cfb.dump(entries, str(out))
 
-    a = olefile.OleFileIO(FIXTURE)
+    a = olefile.OleFileIO(hwp_fixture)
     b = olefile.OleFileIO(str(out))
     try:
         a_streams = _stream_set(a)

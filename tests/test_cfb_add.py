@@ -1,16 +1,14 @@
 """Tests for adding entries to a CFB via the red-black-tree insert
 (`cfb.add_stream` / `cfb.add_storage`).
 
-The RB-invariant stress test needs no fixture and runs unconditionally.
-The real-file integration test is gated on HWPKIT_FIXTURE, like
-test_roundtrip.py:
+The RB-invariant stress test builds its own trees. The whole-file test uses
+the synthetic document, or your own with HWPKIT_FIXTURE:
 
     HWPKIT_FIXTURE=/path/to/template.hwp pytest tests/test_cfb_add.py
 """
 
 from __future__ import annotations
 
-import os
 import random
 
 import pytest
@@ -84,25 +82,16 @@ def test_add_storage_is_idempotent():
 
 
 # --------------------------------------------------------------------------- #
-#  real-file integration (needs a fixture)                                      #
+#  whole-file integration                                                       #
 # --------------------------------------------------------------------------- #
-FIXTURE = os.environ.get("HWPKIT_FIXTURE")
-
-requires_fixture = pytest.mark.skipif(
-    not FIXTURE or not os.path.exists(FIXTURE),
-    reason="set HWPKIT_FIXTURE=path/to/file.hwp to enable",
-)
-
-
-@requires_fixture
-def test_add_streams_preserves_original_and_validates(tmp_path):
-    """Add a new stream (into a new storage) to a real HWP, dump it, reopen
+def test_add_streams_preserves_original_and_validates(tmp_path, hwp_fixture):
+    """Add a new stream (into a new storage) to a whole HWP, dump it, reopen
     through olefile (an independent CFB parser — so the directory tree must
     validate), and assert: every original stream survives byte-for-byte and
     the new stream reads back exactly."""
     import olefile
 
-    src = FIXTURE
+    src = hwp_fixture
     out = str(tmp_path / "added.hwp")
 
     a = olefile.OleFileIO(src)

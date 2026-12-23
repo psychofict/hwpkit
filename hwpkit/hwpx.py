@@ -34,15 +34,14 @@ def _q(ns, tag):
     return "{%s}%s" % (ns, tag)
 
 
+def _section_order(name: str) -> int:
+    m = re.search(r"section(\d+)\.xml$", name, re.IGNORECASE)
+    return int(m.group(1)) if m else 0
+
+
 def _section_names(zf: zipfile.ZipFile):
     """Section XML parts in numeric order (section0, section1, …)."""
-    names = [n for n in zf.namelist() if _SECTION_RE.search(n)]
-
-    def order(n):
-        m = re.search(r"section(\d+)\.xml$", n, re.IGNORECASE)
-        return int(m.group(1)) if m else 0
-
-    return sorted(names, key=order)
+    return sorted((n for n in zf.namelist() if _SECTION_RE.search(n)), key=_section_order)
 
 
 def _localname(tag) -> str:
@@ -51,19 +50,36 @@ def _localname(tag) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
-def _walk(el, lines):
-    """Document-order walk. Start a new line at every <hp:p>; emit the full
-    text of each <hp:t> (including nested inline text) without recursing into
-    it again (so nothing is double-counted)."""
+# Children of <hp:t> that stand for characters, as extract_text_from_hwp reads them.
+_INLINE_TEXT = {"lineBreak": "\n", "tab": "\t", "nbSpace": " ", "fwSpace": " "}
+
+
+def _t_text(el) -> str:
+    """The text of an <hp:t>: its character data plus the line breaks, tabs
+    and fixed spaces written as child elements."""
+    out = [el.text or ""]
+    for child in el:
+        if isinstance(child.tag, str):          # not a comment or a PI
+            name = _localname(child.tag)
+            out.append(_INLINE_TEXT[name] if name in _INLINE_TEXT else _t_text(child))
+        out.append(child.tail or "")
+    return "".join(out)
+
+
+def _walk(el, lines, line=None):
+    """Document-order walk. Start a new line at every <hp:p> and add the text
+    of each <hp:t> to the line of the paragraph it belongs to, so text after a
+    table stays with the paragraph holding the table, not its last cell."""
     name = _localname(el.tag)
     if name == "p":
-        lines.append([])
+        line = []
+        lines.append(line)
     if name == "t":
-        if lines:
-            lines[-1].append("".join(el.itertext()))
+        if line is not None:
+            line.append(_t_text(el))
         return
     for child in el:
-        _walk(child, lines)
+        _walk(child, lines, line)
 
 
 def extract_text_from_hwpx(path: str) -> str:
@@ -128,7 +144,24 @@ def _drop_linesegs(p):
 
 
 def _para_text(p) -> str:
-    return "".join("".join(t.itertext()) for t in _own_t_elements(p))
+    return "".join(_t_text(t) for t in _own_t_elements(p))
+
+
+def _set_t_text(t, text: str):
+    """Replace the content of an <hp:t>, writing line breaks and tabs as the
+    elements Hancom uses (a raw newline in the XML is only white space)."""
+    from lxml import etree
+
+    for child in list(t):
+        t.remove(child)
+    parts = re.split(r"([\n\t])", text.replace("\r\n", "\n").replace("\r", "\n"))
+    t.text = parts[0]
+    for mark, after in zip(parts[1::2], parts[2::2]):
+        if mark == "\n":
+            child = etree.SubElement(t, "{%s}lineBreak" % HP_NS)
+        else:                           # the width is recomputed with the layout
+            child = etree.SubElement(t, "{%s}tab" % HP_NS, width="4000")
+        child.tail = after
 
 
 class HwpxFile:
@@ -179,7 +212,7 @@ class HwpxFile:
                 self._hpf_root = etree.fromstring(data)
                 self._trees[ei] = self._hpf_root
         # sort sections by numeric order, then index every paragraph
-        self._sections.sort(key=lambda er: self._entries[er[0]][0].filename)
+        self._sections.sort(key=lambda er: _section_order(self._entries[er[0]][0].filename))
         for spos, (_ei, root) in enumerate(self._sections):
             for p in root.iter(_p_tag()):
                 self._paras.append((spos, p))
@@ -206,17 +239,14 @@ class HwpxFile:
         spos, p = self._paras[index]
         ts = _own_t_elements(p)
         if ts:
-            first = ts[0]
-            for ch in list(first):
-                first.remove(ch)
-            first.text = text
+            _set_t_text(ts[0], text)
             for extra in ts[1:]:
                 extra.getparent().remove(extra)
         else:
             run = p.find("{%s}run" % HP_NS)
             if run is None:
                 run = etree.SubElement(p, "{%s}run" % HP_NS)
-            etree.SubElement(run, "{%s}t" % HP_NS).text = text
+            _set_t_text(etree.SubElement(run, "{%s}t" % HP_NS), text)
         _drop_linesegs(p)
         self._modified.add(self._sections[spos][0])
 
@@ -234,16 +264,24 @@ class HwpxFile:
 
     def swap_in_para_text(self, index: int, old: str, new: str):
         """Replace the first occurrence of `old` with `new` inside paragraph
-        `index` (e.g. a checkbox □ → ☑). `old` must lie within a single text
-        run."""
+        `index` (e.g. a checkbox □ → ☑). `old` must lie within a single
+        stretch of text: not across runs, line breaks or tabs."""
+        if "\n" in new or "\r" in new or "\t" in new:
+            raise ValueError("swap_in_para_text cannot insert a line break or tab")
         spos, p = self._paras[index]
         for t in _own_t_elements(p):
-            joined = "".join(t.itertext())
-            if t.text and old in t.text:
-                t.text = t.text.replace(old, new, 1)
-                self._modified.add(self._sections[spos][0])
-                return
-            if old in joined:
+            # the character data before the first child, then after each one
+            pieces = [(t, "text")] + [(child, "tail") for child in t.iter() if child is not t]
+            for el, attr in pieces:
+                value = getattr(el, attr)
+                if value and old in value:
+                    setattr(el, attr, value.replace(old, new, 1))
+                    # character positions, counted in UTF-16 units, moved
+                    if len(new.encode("utf-16-le")) != len(old.encode("utf-16-le")):
+                        _drop_linesegs(p)
+                    self._modified.add(self._sections[spos][0])
+                    return
+            if old in _t_text(t):
                 raise ValueError(
                     f"P{index}: {old!r} spans inline elements; not a simple swap")
         raise ValueError(f"P{index} does not contain {old!r}")
@@ -359,6 +397,9 @@ class HwpxFile:
         existing = p.findall("{%s}run" % HP_NS)
         char_id = existing[0].get("charPrIDRef") if existing else "0"
         run = self._etree.SubElement(p, "{%s}run" % HP_NS)
+        # <hp:linesegarray> ends a paragraph, and the old layout has no room
+        # for the picture
+        _drop_linesegs(p)
         if char_id is not None:
             run.set("charPrIDRef", char_id)
         self._build_pic(run, item_id, nw, nh, dw, dh)

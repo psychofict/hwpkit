@@ -255,7 +255,7 @@ re-flows correctly.
 
 Ebenezer Tarubinga created and maintains hwpkit. Releases are published on PyPI, and the public API has followed semantic versioning since 1.0.0.
 
-GitHub Actions runs the tests on Python 3.9 to 3.15 on every push to `main` and on every pull request. Tests that need a real `.hwp` or `.hwpx` file run locally and are skipped in CI because real documents are not committed to the repository.
+GitHub Actions runs the tests on Python 3.9 to 3.15 on every push to `main` and on every pull request. The 8 tests that previously needed real documents now run on generated `.hwp` and `.hwpx` files on every Python version in CI. No document files are committed to the repository.
 
 For security issues, follow the repository's security policy and use GitHub private vulnerability reporting. For other document failures, open an issue and attach a synthetic `.hwp` or `.hwpx` file that shows the failure. Never attach a file with personal data.
 
