@@ -493,6 +493,7 @@ Everyone should upgrade to 1.0.5.
 - .hwpx place_image keeps hp:linesegarray last. It clears the old line layout when adding an image run.
 - HWPX readers now omit text deleted by tracked changes. Deleted breaks join paragraphs, and whole deleted paragraphs and deleted tables no longer count. Unmatched markers are ignored. HwpxFile indexes still match the lines from extract_text_from_hwpx, but shift from 1.0.4 in files with deleted paragraphs or tables.
 - swap_in_para_text skips deleted HWPX text and keeps its markers. replace_text and inject_text remove deleted text and markers when rewriting a paragraph whose tracked changes start and end within it. place_image leaves them intact. replace_text, inject_text, and place_image raise ValueError if the paragraph has a deleted break, a deletion or insertion spanning paragraphs, or a deleted table or picture.
+- Refuse document type declarations in parsed .hwpx XML with ValueError. Plain text extraction parses only section XML; only opening for editing (open_document / HwpxFile) also parses Contents/content.hpf. Unparsed parts such as Contents/header.xml are not checked and are copied unchanged on save. External entities are never read.
 ### 1.0.4 — 2026-12-22 ¶
 A documentation release: the PyPI page and the docs site's home page are rewritten. The library code is unchanged and fully compatible with 1.0.3.
 ### Changed ¶
@@ -597,7 +598,7 @@ Automates the Hancom Office application over Windows COM. Extremely capable beca
 ### olefile ¶
 A low-level MS-CFB container reader/writer. It can read raw HWP streams and rewrite a stream only if its byte length is unchanged — which it almost never is once you insert Korean text. hwpkit uses olefile on the read side and adds the full container rewrite on top.
 ### The short version ¶
-hwpkit is the only option that reads, edits, and stamps images into both .hwp and .hwpx in portable, pure Python — no Hancom, no Windows, no COM bridge. If your code runs anywhere other than a Windows desktop, that's the difference that matters.
+Of these four, hwpkit is the only one that reads, edits, and stamps images into both .hwp and .hwpx in portable, pure Python — no Hancom, no Windows, no COM bridge. If your code runs anywhere other than a Windows desktop, that's the difference that matters.
 Get started →
 
 ## Quickstart

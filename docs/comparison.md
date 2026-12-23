@@ -49,9 +49,9 @@ adds the full container rewrite on top.
 
 ## The short version
 
-`hwpkit` is the only option that **reads, edits, and stamps images into both
-`.hwp` and `.hwpx`** in **portable, pure Python** — no Hancom, no Windows, no
-COM bridge. If your code runs anywhere other than a Windows desktop, that's the
-difference that matters.
+Of these four, `hwpkit` is the only one that **reads, edits, and stamps images
+into both `.hwp` and `.hwpx`** in **portable, pure Python** — no Hancom, no
+Windows, no COM bridge. If your code runs anywhere other than a Windows
+desktop, that's the difference that matters.
 
 [Get started →](quickstart.md){ .md-button .md-button--primary }
