@@ -166,8 +166,9 @@ def test_highlights_follow_the_text_they_cover(tmp_path, compressed):
     source = str(S.build_hwp(tmp_path / "source.hwp", compressed=compressed))
     out = str(tmp_path / "out.hwp")
     title, body = highlights(source, S.TITLE), highlights(source, S.BODY)
-    assert title == (1, [(8, 8 + len(S.TEXTS[S.TITLE]))])       # after its section definition
-    assert body == (1, [(0, len(S.TEXTS[S.BODY]))])
+    units = [len(S.TEXTS[i].encode("utf-16-le")) // 2 for i in (S.TITLE, S.BODY)]
+    assert title == (1, [(8, 8 + units[0])])                    # after its section definition
+    assert body == (1, [(0, units[1])])
 
     doc = open_document(source)
     doc.replace_text(S.BODY, "가")                              # the old text's marks go
@@ -185,6 +186,27 @@ def test_highlights_follow_the_text_they_cover(tmp_path, compressed):
     Saved(out)
     for index, (count, [(start, end)]) in ((S.TITLE, title), (S.BODY, body)):
         assert highlights(out, index) == (count, [(start + 8, end + 8)])
+
+
+@pytest.mark.parametrize("damage", ["reversed", "past the end", "cut short"])
+def test_place_image_refuses_a_damaged_range_tag(tmp_path, damage):
+    pytest.importorskip("PIL")
+    png = tmp_path / "seal.png"
+    png.write_bytes(S._png())
+    doc = open_document(str(S.build_hwp(tmp_path / "source.hwp")))
+    _section, local, recs = doc._locate(S.BODY)
+    found = R._para_record_after(recs, R.index_paragraphs(recs)[local], R.TAG_PARA_RANGE_TAG)
+    good = recs[found]["body"]
+    recs[found]["body"] = {"reversed": struct.pack("<II", 5, 2) + good[8:],
+                           "past the end": struct.pack("<II", 0, 9999) + good[8:],
+                           "cut short": good[:7]}[damage]
+    def streams():
+        return {sid: (e.name, e.data) for sid, e in doc.entries.items()}
+
+    before = streams()
+    with pytest.raises(ValueError, match="range tag"):
+        doc.place_image(S.BODY, str(png), width_mm=10)
+    assert streams() == before                                  # nothing was added
 
 
 def test_swap_matches_whole_characters(source):

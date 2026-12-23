@@ -145,7 +145,7 @@ def build_picture_records(bin_id: int, native_w: int, native_h: int,
 def _anchor_positions(section_records: List[dict], paragraph_index: int):
     """What anchoring a picture in paragraph `paragraph_index` has to move:
     (record index, text, character-shape record, range-tag record). Raises
-    ValueError when a position in one of them lies outside the paragraph."""
+    ValueError when one of the last two does not fit the paragraph."""
     pr_idx = R.index_paragraphs(section_records)[paragraph_index]
     pt_idx = R._para_text_after(section_records, pr_idx)
     text = section_records[pt_idx]["body"] if pt_idx is not None else b"\x0d\x00"
@@ -154,14 +154,21 @@ def _anchor_positions(section_records: List[dict], paragraph_index: int):
         i = R._para_record_after(section_records, pr_idx, tag)
         records.append(section_records[i] if i is not None else {"body": b""})
     shapes, marks = records
-    positions = [struct.unpack_from("<I", shapes["body"], off)[0]
-                 for off in range(0, len(shapes["body"]) - 7, 8)]
-    positions += [pos for off in range(0, len(marks["body"]) - 11, 12)
-                  for pos in struct.unpack_from("<II", marks["body"], off)]
-    if any(pos > len(text) // 2 for pos in positions):
+    units = len(text) // 2
+    if any(struct.unpack_from("<I", shapes["body"], off)[0] > units
+           for off in range(0, len(shapes["body"]) - 7, 8)):
         raise ValueError(
-            f"P{paragraph_index}: a character shape or highlight lies past the "
-            "end of the paragraph")
+            f"P{paragraph_index}: a character shape starts past the end of the paragraph")
+    header = section_records[pr_idx]["body"]
+    count = struct.unpack_from("<H", header, 14)[0] if len(header) >= 16 else 0
+    if len(marks["body"]) != 12 * count:
+        raise ValueError(
+            f"P{paragraph_index}: the range tags do not match their count in the header")
+    for off in range(0, len(marks["body"]), 12):
+        start, end = struct.unpack_from("<II", marks["body"], off)
+        if not start <= end <= units:
+            raise ValueError(
+                f"P{paragraph_index}: a range tag (highlight) does not fit the paragraph")
     return pr_idx, text, shapes, marks
 
 
