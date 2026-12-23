@@ -55,23 +55,32 @@ _INLINE_TEXT = {"lineBreak": "\n", "tab": "\t", "nbSpace": " ", "fwSpace": " "}
 
 
 _MARKERS = ("deleteBegin", "deleteEnd", "insertBegin", "insertEnd")
+_P = "{%s}p" % HP_NS
 
 
 def _paired_markers(root):
-    """The tracked-change markers of a section that have their other half. A
-    beginning with no end, or an end with no beginning, marks nothing, so a
-    damaged file never loses or joins text because of it."""
-    opened, paired = {}, set()
+    """(markers, paragraphs) for a section: the tracked-change markers that
+    have their other half, and the paragraphs that hold only one half of such a
+    pair. A marker without an id, a beginning with no end and an end with no
+    beginning mark nothing, so a damaged file never loses or joins text because
+    of them."""
+    opened, paired, split = {}, set(), set()
     for el in root.iter():
         if not isinstance(el.tag, str) or _localname(el.tag) not in _MARKERS:
             continue
-        name = _localname(el.tag)
-        key = (name.startswith("delete"), el.get("Id"))
+        name, key = _localname(el.tag), el.get("Id")
+        if key is None:
+            continue
+        key = (name.startswith("delete"), key)
         if name.endswith("Begin"):
             opened[key] = el
         elif key in opened:
-            paired.update((opened.pop(key), el))
-    return paired
+            begin = opened.pop(key)
+            paired.update((begin, el))
+            ends = [next(m.iterancestors(_P), None) for m in (begin, el)]
+            if ends[0] is not ends[1]:
+                split.update(ends)
+    return paired, split
 
 
 class _Tracked:
@@ -141,13 +150,14 @@ def _paragraphs(root):
     Text a tracked change deleted is left out. A paragraph whose break was
     deleted continues in the next one, and disappears if nothing is left of it.
     """
-    state, found, open_below = _Tracked(_paired_markers(root)), [], {}
+    paired, split = _paired_markers(root)
+    state, found, open_below = _Tracked(paired), [], {}
 
     def walk(el, paragraph, p):
         if not isinstance(el.tag, str):     # a comment or a PI
             return
         name = _localname(el.tag)
-        if name == "p":
+        if el.tag == _P:
             start(el)
             return
         if name == "t":
@@ -182,7 +192,7 @@ def _paragraphs(root):
             walk(child, paragraph, p)
         deleted_break = state.break_deleted or bool(state.deleted)
         state.break_deleted = broke_before
-        if deleted_break or state.inserted:
+        if deleted_break or state.inserted or p in split:
             paragraph.shared = True
         if deleted_break:
             if paragraph.shows_object or paragraph.has_text:

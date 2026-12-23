@@ -158,3 +158,28 @@ def test_markers_outside_the_text_element(tmp_path):
 def test_a_marker_without_its_other_half_changes_nothing(tmp_path, stray):
     path = _build(tmp_path / "stray.hwpx", _p(_t("one" + stray)), _p(_t("two")))
     assert _lines(path) == ["one", "two"]
+
+
+def test_a_marker_without_an_id_marks_nothing(tmp_path):
+    path = _build(tmp_path / "no-id.hwpx", _p(_t('one<hp:deleteBegin/>two')),
+                  _p(_t('<hp:deleteEnd paraend="1"/>three')), _p(_t("four")))
+    assert _lines(path) == ["onetwo", "three", "four"]
+
+
+@pytest.mark.parametrize("kind", ["delete", "insert"])
+def test_a_change_that_ends_inside_a_table_protects_both_paragraphs(tmp_path, kind):
+    begin, end = f'<hp:{kind}Begin Id="1" TcId="1"/>', f'<hp:{kind}End Id="1" TcId="1" paraend="0"/>'
+    table = ('<hp:tbl rowCnt="1" colCnt="1"><hp:tr><hp:tc><hp:subList>'
+             + _p(_t("in" + end + "cell")) + "</hp:subList></hp:tc></hp:tr></hp:tbl>")
+    path = _build(tmp_path / "nested.hwpx", _p(_t("outer" + begin), table), _p(_t("after")))
+    doc = open_document(path)
+    for index in (0, 1):
+        with pytest.raises(ValueError, match="tracked change"):
+            doc.replace_text(index, "x")
+    doc.replace_text(2, "x")
+
+
+def test_a_p_element_from_another_namespace_is_not_a_paragraph(tmp_path):
+    other = '<x:p xmlns:x="urn:example">note</x:p>'
+    path = _build(tmp_path / "foreign.hwpx", _p(_t("one"), other), _p(_t("two")))
+    assert _lines(path) == ["one", "two"]
