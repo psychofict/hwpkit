@@ -1932,8 +1932,8 @@ replace_text to overwrite).</p>
     <div class="doc doc-contents ">
 
         <p>Replace the first occurrence of <code>old</code> with <code>new</code> inside paragraph
-<code>index</code> (e.g. a checkbox □ → ☑). <code>old</code> must lie within a single text
-run.</p>
+<code>index</code> (e.g. a checkbox □ → ☑). <code>old</code> must lie within a single
+stretch of text: not across runs, line breaks or tabs.</p>
 
 
     </div>
@@ -2150,8 +2150,11 @@ is replaced with a 36-byte dummy so Hancom recomputes layout.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Rewrite a paragraph's PARA_TEXT body entirely. Falls through to
-inject_text if the paragraph has no PARA_TEXT yet.</p>
+        <p>Rewrite the text of paragraph N. Falls through to inject_text if the
+paragraph has no PARA_TEXT yet.</p>
+<p>Controls in the paragraph (a table, a picture, the section definition, a
+field) are kept: those that stood before the old text stay before the
+new text, the others follow it.</p>
 <p>WARNING: do not call with text="" on a paragraph that originally had
 non-empty PARA_TEXT. The resulting (chars=1, PARA_TEXT=\r) state opens
 fine in isolation but can corrupt the file when combined with other
@@ -2177,9 +2180,11 @@ table-cell edits. Use " " or "—" as a placeholder instead.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Replace UTF-16LE bytes of <code>old</code> with <code>new</code> inside paragraph N's
-PARA_TEXT. Requires len(old) == len(new) so byte length is preserved
-and the cached PARA_LINE_SEG remains valid (no dummy needed).</p>
+        <p>Replace the first occurrence of <code>old</code> with <code>new</code> in the text of
+paragraph N. Both must take the same number of UTF-16 code units, so the
+character positions do not move and the cached PARA_LINE_SEG stays valid;
+for the same reason neither may hold a line break or a tab. Only the text
+is searched, never the data inside a control.</p>
 
 
     </div>

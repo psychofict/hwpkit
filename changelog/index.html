@@ -1457,6 +1457,37 @@ project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versio
 <li><strong>Raise <code>ValueError</code> for distribution <code>.hwp</code> files.</strong> The error
   explains that the text is encrypted in <code>ViewText</code> and is not
   supported.</li>
+<li><strong><code>.hwp</code> <code>replace_text</code> preserves controls and updates the control mask.</strong>
+  Controls before the old text stay before the new text; the rest follow it.</li>
+<li><strong><code>.hwp</code> tabs are read and written as eight-unit controls.</strong> Files with
+  one-unit tabs written by 1.0.4 still read correctly. New tabs in both
+  <code>.hwp</code> and <code>.hwpx</code> use leader <code>0</code> and type <code>1</code>, matching files saved by
+  Hancom Office.</li>
+<li><strong><code>.hwp</code> paragraph counts use UTF-16 units.</strong> Emoji and rare hanja
+  outside the Basic Multilingual Plane count as two units.</li>
+<li><strong><code>.hwp</code> <code>swap_in_para_text</code> matches whole characters, skips control data,
+  and requires equal UTF-16 lengths.</strong> It raises <code>ValueError</code> if either
+  string contains a line break or tab.</li>
+<li><strong><code>.hwp</code> text with unsupported controls raises <code>ValueError</code>.</strong>
+  Tabs, line breaks, soft hyphens, and both fixed spaces are allowed.</li>
+<li><strong><code>.hwp</code> <code>place_image</code> updates the control mask and shifts later
+  character-shape positions by eight units.</strong> It keeps the section
+  definition before the picture and names image streams in hex (<code>BIN%04X</code>).</li>
+<li><strong><code>.hwp</code> edits no longer leave stale range tags.</strong> <code>replace_text</code> and
+  <code>inject_text</code> remove the paragraph's range tags because their positions
+  refer to the old text. <code>place_image</code> shifts the affected positions past
+  the inserted picture so highlights stay on the same words instead of
+  covering the picture.</li>
+<li><strong><code>.hwpx</code> reads control elements in <code>hp:t</code> as characters.</strong> Newlines and
+  tabs are written as <code>hp:lineBreak</code> and <code>hp:tab</code>. <code>swap_in_para_text</code> works
+  past controls, rejects newline or tab inserts, and clears layout on resize.</li>
+<li><strong><code>.hwpx</code> extraction now puts text after a table before the table's
+  cells.</strong> This changes the reading order from 1.0.4, which appended that
+  text to the last cell's line, and matches <code>.hwp</code> extraction and
+  <code>paragraphs()</code>. <code>HwpxFile</code> now orders sections numerically, so section 2
+  comes before section 10.</li>
+<li><strong><code>.hwpx</code> <code>place_image</code> keeps <code>hp:linesegarray</code> last.</strong>
+  It clears the old line layout when adding an image run.</li>
 </ul>
 <h2 id="104-2026-12-22"><a href="https://github.com/psychofict/hwpkit/releases/tag/v1.0.4">1.0.4</a> — 2026-12-22<a class="headerlink" href="#104-2026-12-22" title="Permanent link">&para;</a></h2>
 <p>A documentation release: the PyPI page and the docs site's home page are

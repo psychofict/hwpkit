@@ -730,6 +730,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#control-characters-in-para_text" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Control characters in PARA_TEXT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#empty-paragraph" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -954,6 +965,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#control-characters-in-para_text" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Control characters in PARA_TEXT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#empty-paragraph" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1131,7 +1153,7 @@ making the header 8 bytes total. <code>hwpkit.records</code> tracks this via
 <tr>
 <td><code>0x43</code></td>
 <td><code>PARA_TEXT</code></td>
-<td>UTF-16LE bytes. Use <code>\n</code> for soft line breaks, <code>\r</code> only as paragraph terminator. Char count must equal <code>len(text + "\r")</code>.</td>
+<td>UTF-16LE bytes. Use <code>\n</code> for soft line breaks, <code>\r</code> only as paragraph terminator. The char count is in UTF-16 code units, terminator included (see below).</td>
 </tr>
 <tr>
 <td><code>0x44</code></td>
@@ -1143,10 +1165,19 @@ making the header 8 bytes total. <code>hwpkit.records</code> tracks this via
 <td><code>PARA_LINE_SEG</code></td>
 <td>Cached line layout. See <a href="../GOTCHAS/#2-why-does-my-injected-text-render-as-a-smashed-single-line">GOTCHAS.md §2</a>.</td>
 </tr>
+<tr>
+<td><code>0x46</code></td>
+<td><code>PARA_RANGE_TAG</code></td>
+<td>Each 12-byte entry contains three <code>uint32</code> values: <code>start</code> and exclusive <code>end</code> in UTF-16 units, and <code>tag</code>, whose high byte identifies the kind (for example, a highlighter mark). <code>PARA_HEADER</code> stores the entry count as a <code>uint16</code> at offset 14; hwpkit removes <code>PARA_RANGE_TAG</code> when replacing paragraph text and adjusts the positions when inserting a picture.</td>
+</tr>
 </tbody>
 </table>
 <p>Other tags encountered in BodyText: <code>0x47</code> <code>CTRL_HEADER</code>, <code>0x48</code>
 <code>LIST_HEADER</code>, <code>0x4D</code> <code>TABLE</code>.</p>
+<h2 id="control-characters-in-para_text">Control characters in PARA_TEXT<a class="headerlink" href="#control-characters-in-para_text" title="Permanent link">&para;</a></h2>
+<p>Codes below 32 are controls. Character controls take one UTF-16 code unit: <code>0x00</code>, <code>0x0A</code> (line break), <code>0x0D</code> (paragraph end), <code>0x18</code> (hyphen), and <code>0x1E</code> and <code>0x1F</code> (fixed spaces). Codes 1–23 except <code>0x0A</code> and <code>0x0D</code> take eight units: the code, six units of data, then the same code. Inline controls (4 field end, 5–7, 8 title mark, 9 tab, 19–20) have no record of their own. Extended controls (1, 2 section/column definition, 3 field start, 11 table or drawing object, 12, 14–18, 21–23) each have a <code>CTRL_HEADER</code> record under the paragraph, in text order.</p>
+<p>A tab (control 9) has six data units containing <code>width</code> (<code>uint32</code>), <code>leader</code> (<code>uint8</code>), <code>type</code> (<code>uint8</code>), and six additional bytes. hwpkit writes new tabs with <code>leader</code> 0 and <code>type</code> 1; in <code>.hwpx</code> text, the same tab is represented as <code>&lt;hp:tab width="..." leader="0" type="1"/&gt;</code>.</p>
+<p>The <code>PARA_HEADER</code> mask at offset 4 has bit <code>n</code> set when control <code>n</code> appears in the text, excluding the paragraph end. The character count counts UTF-16 code units. Sources: pyhwp 0.1b15 and hwplib (read), checked against three public government forms.</p>
 <h2 id="empty-paragraph">Empty paragraph<a class="headerlink" href="#empty-paragraph" title="Permanent link">&para;</a></h2>
 <p>A paragraph that is "empty" in Hancom's UI has:</p>
 <ul>
@@ -1265,7 +1296,7 @@ Other. See <a href="../GOTCHAS/#3-why-does-my-english-text-refuse-to-change-font
 <p>Reverse-engineered from a real multi-image HWP. Inserting a picture
 touches <strong>three</strong> places — the CFB container, DocInfo, and BodyText.</p>
 <h3 id="1-cfb-container-the-bytes">1. CFB container — the bytes<a class="headerlink" href="#1-cfb-container-the-bytes" title="Permanent link">&para;</a></h3>
-<p>The image bytes live in a stream <code>BinData/BIN%04d.&lt;ext&gt;</code> (decimal id,
+<p>The image bytes live in a stream <code>BinData/BIN%04X.&lt;ext&gt;</code> (hexadecimal id,
 original extension preserved — e.g. <code>BIN0003.png</code>). Compression follows
 the <code>BIN_DATA</code> record's attribute bits (below); with the default the
 stream is raw-deflate like every other stream. Adding this stream means
@@ -1296,7 +1327,7 @@ absent). See <a href="../GOTCHAS/#1-why-does-my-edited-hwp-open-as-corrupted">GO
 <tr>
 <td>2</td>
 <td>uint16</td>
-<td><code>bin_id</code> — matches the <code>%04d</code> in the stream name</td>
+<td><code>bin_id</code> — matches the <code>%04X</code> in the stream name</td>
 </tr>
 <tr>
 <td>4</td>
