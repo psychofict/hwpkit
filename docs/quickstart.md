@@ -9,6 +9,11 @@ description: >-
 
 Python 3.9+.
 
+Use `hwpkit>=1.0.5,<2` as your project dependency so fixes arrive with
+your next install. To upgrade an existing environment, run
+`pip install -U hwpkit`; if your project uses a lock file, Dependabot or
+Renovate can open a pull request to update it.
+
 ```bash
 pip install hwpkit            # core: binary .hwp read + edit
 pip install hwpkit[hwpx]      # + .hwpx (OWPML) support  (adds lxml)
