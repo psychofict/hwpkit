@@ -2,7 +2,7 @@
 
 > hwpkit reads, edits and extracts text from Korean HWP and HWPX (Hancom Office / 한글) files in pure Python. No Hancom install, no Windows, no COM automation.
 
-This file holds the full text of hwpkit (https://hwpkit.ebenworks.co), built from the live pages on 2026-12-22. The shorter index is https://hwpkit.ebenworks.co/llms.txt.
+This file holds the full text of hwpkit (https://hwpkit.ebenworks.co), built from the live pages on 2026-12-23. The shorter index is https://hwpkit.ebenworks.co/llms.txt.
 
 ## hwpkit
 Source: https://hwpkit.ebenworks.co/
@@ -247,6 +247,9 @@ For how these binary records line up with their HWPX (OWPML) twins — and why t
 BodyText/Section* and DocInfo are raw deflate (no zlib header).
 import zlib zlib. decompress ( stream_bytes, - 15) # decompress zlib. compressobj ( 9, zlib. DEFLATED, - 15) # compress
 The FileHeader stream's 32-bit value at offset 36 indicates compression: bit 0 set → streams are compressed. Standard HWP files set this bit; some templates exported from third-party tools don't. Always check.
+### Which streams hold the text ¶
+An .hwp file is a compound file. Its body text is stored in BodyText/Section0, BodyText/Section1, and so on. When Hancom saves a file with tracked changes (FileHeader properties bit 0x4000), it also writes ViewText/SectionN streams containing a second copy of the body that still includes deleted text. hwpkit reads and edits only the sections under BodyText, in numeric order.
+Distribution (배포용, read-only) documents are an exception. When FileHeader properties bit 0x04 is set, the document text is stored in ViewText and encrypted with AES-128. hwpkit does not decrypt it and raises ValueError explaining that the encrypted text is not supported.
 ### Record header ¶
 Each record begins with a little-endian uint32:
 Bits
@@ -268,14 +271,21 @@ PARA_HEADER
 First 4 bytes = char count (uint32). High bit 0x80000000 is a "control paragraph" flag — preserve it when updating count.
 0x43
 PARA_TEXT
-UTF-16LE bytes. Use \n for soft line breaks, \r only as paragraph terminator. Char count must equal len(text + "\r").
+UTF-16LE bytes. Use \n for soft line breaks, \r only as paragraph terminator. The char count is in UTF-16 code units, terminator included (see below).
 0x44
 PARA_CHAR_SHAPE
 List of (start_pos, shape_id) pairs. A single (0, shape_id) entry remains valid for any new char count — Hancom inherits the shape.
 0x45
 PARA_LINE_SEG
 Cached line layout. See GOTCHAS.md §2.
+0x46
+PARA_RANGE_TAG
+Each 12-byte entry contains three uint32 values: start and exclusive end in UTF-16 units, and tag, whose high byte identifies the kind (for example, a highlighter mark). PARA_HEADER stores the entry count as a uint16 at offset 14; hwpkit removes PARA_RANGE_TAG when replacing paragraph text and adjusts the positions when inserting a picture.
 Other tags encountered in BodyText: 0x47 CTRL_HEADER, 0x48 LIST_HEADER, 0x4D TABLE.
+### Control characters in PARA_TEXT ¶
+Codes below 32 are controls. Character controls take one UTF-16 code unit: 0x00, 0x0A (line break), 0x0D (paragraph end), 0x18 (hyphen), and 0x1E and 0x1F (fixed spaces). Codes 1–23 except 0x0A and 0x0D take eight units: the code, six units of data, then the same code. Inline controls (4 field end, 5–7, 8 title mark, 9 tab, 19–20) have no record of their own. Extended controls (1, 2 section/column definition, 3 field start, 11 table or drawing object, 12, 14–18, 21–23) each have a CTRL_HEADER record under the paragraph, in text order.
+A tab (control 9) has six data units containing width (uint32), leader (uint8), type (uint8), and six additional bytes. hwpkit writes new tabs with leader 0 and type 1; in .hwpx text, the same tab is represented as <hp:tab width="..." leader="0" type="1"/>.
+The PARA_HEADER mask at offset 4 has bit n set when control n appears in the text, excluding the paragraph end. The character count counts UTF-16 code units. Sources: pyhwp 0.1b15 and hwplib (read), checked against three public government forms.
 ### Empty paragraph ¶
 A paragraph that is "empty" in Hancom's UI has:
 - PARA_HEADER.chars == 1 (the implicit trailing \r)
@@ -323,7 +333,7 @@ Per-script slot order: Hangul, Latin, Hanja, Japanese, Symbol, User, Other. See 
 ### Embedded images ¶
 Reverse-engineered from a real multi-image HWP. Inserting a picture touches three places — the CFB container, DocInfo, and BodyText.
 ### 1. CFB container — the bytes ¶
-The image bytes live in a stream BinData/BIN%04d.<ext> (decimal id, original extension preserved — e.g. BIN0003.png). Compression follows the BIN_DATA record's attribute bits (below); with the default the stream is raw-deflate like every other stream. Adding this stream means splicing a node into the directory red-black tree — use cfb.add_stream / cfb.add_storage (creates the BinData storage if absent). See GOTCHAS.md §1.
+The image bytes live in a stream BinData/BIN%04X.<ext> (hexadecimal id, original extension preserved — e.g. BIN0003.png). Compression follows the BIN_DATA record's attribute bits (below); with the default the stream is raw-deflate like every other stream. Adding this stream means splicing a node into the directory red-black tree — use cfb.add_stream / cfb.add_storage (creates the BinData storage if absent). See GOTCHAS.md §1.
 ### 2. DocInfo — register the binary ¶
 - ID_MAPPINGS (tag 0x11): an array of int32 counts; index 0 is the BinData count. Increment it by one per image added.
 - BIN_DATA (tag 0x12), appended after the existing BIN_DATA records (level 1), body:
@@ -333,7 +343,7 @@ Field
 uint16
 attr — 0x0001 = type embedding. Low nibble = type (0 link / 1 embed / 2 storage); bits 4–5 = compress (0 default / 1 force / 2 none).
 uint16
-bin_id — matches the %04d in the stream name
+bin_id — matches the %04X in the stream name
 uint16
 ext_len — extension length in UTF-16 code units
 UTF-16LE
@@ -361,7 +371,7 @@ Open a .hwp or .hwpx and return a uniform editor — HwpFile or HwpxFile, detect
 Both classes expose the same methods, so code written against one works against the other.
 ### hwpkit.hwp.HwpFile ¶
 Load a binary .hwp, edit it in memory, and save a new file.
-Paragraphs are indexed in document order across every BodyText/Section* stream, matching HwpxFile's convention.
+Paragraphs are indexed in document order across every BodyText/Section* stream, matching HwpxFile's convention. A distribution (배포용) document, whose text is encrypted, raises ValueError.
 ### place_image ¶
 place_image ( index: int, image_path: str, width_mm: Optional [ float ] = None,) -> int
 Embed image_path and anchor it in paragraph index. width_mm sets the displayed width (height follows aspect); native size if omitted. Returns the new bin id. Needs Pillow (hwpkit[image]).
@@ -371,6 +381,7 @@ Write a new .hwp. Only edited sections (and DocInfo, if an image was added) are 
 ### hwpkit.hwpx.HwpxFile ¶
 In-memory editor for a .hwpx. Mirrors the binary edit API (inject_text / replace_text / swap_in_para_text) but on OWPML, so the same calling code works across both Hancom formats.
 Paragraphs are indexed in document order across every section (nested table-cell paragraphs included), matching hwpkit.records.index_paragraphs. There is no layout cache to invalidate — Hancom recomputes from the XML.
+In a file with tracked changes the paragraphs are the ones a reader sees, the same as extract_text_from_hwpx returns. Where a change reaches past its paragraph, only swap_in_para_text can edit that paragraph; the other editing methods raise ValueError.
 from hwpkit.hwpx import HwpxFile doc = HwpxFile.open("form.hwpx") doc.replace_text(12, "홍길동") doc.swap_in_para_text(8, "□ 동의", "☑ 동의") doc.save("out.hwpx")
 ### paragraphs ¶
 paragraphs ()
@@ -383,7 +394,7 @@ inject_text ( index: int, text: str)
 Fill an empty paragraph. Raises if it already has text (use replace_text to overwrite).
 ### swap_in_para_text ¶
 swap_in_para_text ( index: int, old: str, new: str)
-Replace the first occurrence of old with new inside paragraph index (e.g. a checkbox □ → ☑). old must lie within a single text run.
+Replace the first occurrence of old with new inside paragraph index (e.g. a checkbox □ → ☑). old must lie within a single stretch of text: not across runs, line breaks or tabs. Text deleted by a tracked change is never matched.
 ### place_image ¶
 place_image ( paragraph_index: int, image_path: str, width_mm: float = None,) -> str
 Embed image_path and anchor it (inline, treat-as-char) at the end of paragraph paragraph_index. width_mm sets the displayed width (height follows aspect); native size if omitted. Returns the image id.
@@ -398,6 +409,7 @@ Extract plain text from either a binary .hwp or an XML .hwpx, dispatching on the
 ### hwpkit.extract.extract_text_from_hwp ¶
 extract_text_from_hwp ( path: str) -> str
 Read an HWP and return its plain text content across all sections.
+Raises ValueError for a distribution (배포용) document, whose text is encrypted.
 ### hwpkit.hwpx.extract_text_from_hwpx ¶
 extract_text_from_hwpx ( path: str) -> str
 Read a .hwpx and return its plain text — one line per paragraph, in document order, across every section (table-cell text included).
@@ -416,11 +428,12 @@ Fill an empty paragraph (chars==1, no PARA_TEXT) with the given text.
 The trailing record-end \r is added automatically and counted. Use \n for soft line breaks inside the paragraph. The cached PARA_LINE_SEG is replaced with a 36-byte dummy so Hancom recomputes layout.
 ### hwpkit.records.replace_text ¶
 replace_text ( records, paragraph_index, text: str)
-Rewrite a paragraph's PARA_TEXT body entirely. Falls through to inject_text if the paragraph has no PARA_TEXT yet.
+Rewrite the text of paragraph N. Falls through to inject_text if the paragraph has no PARA_TEXT yet.
+Controls in the paragraph (a table, a picture, the section definition, a field) are kept: those that stood before the old text stay before the new text, the others follow it.
 WARNING: do not call with text="" on a paragraph that originally had non-empty PARA_TEXT. The resulting (chars=1, PARA_TEXT=\r) state opens fine in isolation but can corrupt the file when combined with other table-cell edits. Use " " or "—" as a placeholder instead.
 ### hwpkit.records.swap_in_para_text ¶
 swap_in_para_text ( records, paragraph_index, old: str, new: str)
-Replace UTF-16LE bytes of old with new inside paragraph N's PARA_TEXT. Requires len(old) == len(new) so byte length is preserved and the cached PARA_LINE_SEG remains valid (no dummy needed).
+Replace the first occurrence of old with new in the text of paragraph N. Both must take the same number of UTF-16 code units, so the character positions do not move and the cached PARA_LINE_SEG stays valid; for the same reason neither may hold a line break or a tab. Only the text is searched, never the data inside a control.
 ### hwpkit.records.extract_text ¶
 extract_text ( records) -> str
 Extract plain text from a parsed BodyText/Section* record list.
@@ -463,6 +476,23 @@ Source: https://hwpkit.ebenworks.co/changelog/
 
 Changelog ¶
 All notable changes to hwpkit are documented here. The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
+### 1.0.5 — 2026-12-23 ¶
+Everyone should upgrade to 1.0.5.
+### Fixed ¶
+- Read and edit only BodyText sections in .hwp files. Files with tracked changes no longer return duplicate text or direct edits to the ViewText copy.
+- Raise ValueError for distribution .hwp files. The error explains that the text is encrypted in ViewText and is not supported.
+- .hwp replace_text preserves controls and updates the control mask. Controls before the old text stay before the new text; the rest follow it.
+- .hwp tabs are read and written as eight-unit controls. Files with one-unit tabs written by 1.0.4 still read correctly. New tabs in both .hwp and .hwpx use leader 0 and type 1, matching files saved by Hancom Office.
+- .hwp paragraph counts use UTF-16 units. Emoji and rare hanja outside the Basic Multilingual Plane count as two units.
+- .hwp swap_in_para_text matches whole characters, skips control data, and requires equal UTF-16 lengths. It raises ValueError if either string contains a line break or tab.
+- .hwp text with unsupported controls raises ValueError. Tabs, line breaks, soft hyphens, and both fixed spaces are allowed.
+- .hwp place_image updates the control mask and shifts later character-shape positions by eight units. It keeps the section definition before the picture and names image streams in hex (BIN%04X).
+- .hwp edits no longer leave stale range tags. replace_text and inject_text remove the paragraph's range tags because their positions refer to the old text. place_image shifts the affected positions past the inserted picture so highlights stay on the same words instead of covering the picture.
+- .hwpx reads control elements in hp:t as characters. Newlines and tabs are written as hp:lineBreak and hp:tab. swap_in_para_text works past controls, rejects newline or tab inserts, and clears layout on resize.
+- .hwpx extraction now puts text after a table before the table's cells. This changes the reading order from 1.0.4, which appended that text to the last cell's line, and matches .hwp extraction and paragraphs(). HwpxFile now orders sections numerically, so section 2 comes before section 10.
+- .hwpx place_image keeps hp:linesegarray last. It clears the old line layout when adding an image run.
+- HWPX readers now omit text deleted by tracked changes. Deleted breaks join paragraphs, and whole deleted paragraphs and deleted tables no longer count. Unmatched markers are ignored. HwpxFile indexes still match the lines from extract_text_from_hwpx, but shift from 1.0.4 in files with deleted paragraphs or tables.
+- swap_in_para_text skips deleted HWPX text and keeps its markers. replace_text and inject_text remove deleted text and markers when rewriting a paragraph whose tracked changes start and end within it. place_image leaves them intact. replace_text, inject_text, and place_image raise ValueError if the paragraph has a deleted break, a deletion or insertion spanning paragraphs, or a deleted table or picture.
 ### 1.0.4 — 2026-12-22 ¶
 A documentation release: the PyPI page and the docs site's home page are rewritten. The library code is unchanged and fully compatible with 1.0.3.
 ### Changed ¶
@@ -576,6 +606,7 @@ Source: https://hwpkit.ebenworks.co/quickstart/
 Quickstart ¶
 ### Install ¶
 Python 3.9+.
+Use hwpkit>=1.0.5,<2 as your project dependency so fixes arrive with your next install. To upgrade an existing environment, run pip install -U hwpkit; if your project uses a lock file, Dependabot or Renovate can open a pull request to update it.
 pip install hwpkit # core: binary .hwp read + edit pip install hwpkit [ hwpx ] # + .hwpx (OWPML) support (adds lxml) pip install hwpkit [ image ] # + seal / signature insertion (adds Pillow) pip install hwpkit [ full ] # everything
 ### Extract text — for RAG, search, or an LLM ¶
 from hwpkit import extract_text_from_file text = extract_text_from_file ( "notice.hwpx") # .hwp or .hwpx, auto-detected
@@ -598,6 +629,9 @@ rewrites the whole paragraph
 swap_in_para_text(i, old, new)
 a substring swap (checkboxes □ → ☑)
 replaces the first occurrence
+### Files with tracked changes ¶
+For .hwp files, hwpkit reads and edits only BodyText, which does not contain deleted words. For .hwpx files, hwpkit skips deleted text whether the markers are inside or outside hp:t, and joins paragraphs when their break was deleted. Unmatched markers are ignored: they do not cause text to be dropped or paragraphs to be joined. HwpxFile paragraph indexes still match the lines returned by extract_text_from_hwpx, but shift from 1.0.4 in files with deleted paragraphs or tables because those items no longer count.
+In .hwpx files, swap_in_para_text skips deleted text and leaves markers in place. replace_text and inject_text accept changes that start and end within the paragraph they rewrite, removing its deleted text and markers without affecting changes in other paragraphs. place_image only adds a picture and leaves deleted text and markers in place. replace_text, inject_text, and place_image raise ValueError if the paragraph has a deleted break, a deletion or insertion spanning paragraphs, or a deleted table or picture. Accept or reject the changes in Hancom Office first, or use swap_in_para_text if you only need to swap text.
 ### Stamp a seal / signature ¶
 doc = open_document ( "form.hwp") # or .hwpx doc. place_image ( 42, "seal.png", width_mm = 30) # 30 mm wide, aspect preserved doc. save ( "out.hwp")
 width_mm sets the displayed width; omit it to use the image's native pixel size. Works for .hwp and .hwpx alike.

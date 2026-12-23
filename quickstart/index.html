@@ -991,6 +991,10 @@
 <h1 id="quickstart">Quickstart<a class="headerlink" href="#quickstart" title="Permanent link">&para;</a></h1>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
 <p>Python 3.9+.</p>
+<p>Use <code>hwpkit&gt;=1.0.5,&lt;2</code> as your project dependency so fixes arrive with
+your next install. To upgrade an existing environment, run
+<code>pip install -U hwpkit</code>; if your project uses a lock file, Dependabot or
+Renovate can open a pull request to update it.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>hwpkit<span class="w">            </span><span class="c1"># core: binary .hwp read + edit</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pip<span class="w"> </span>install<span class="w"> </span>hwpkit<span class="o">[</span>hwpx<span class="o">]</span><span class="w">      </span><span class="c1"># + .hwpx (OWPML) support  (adds lxml)</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pip<span class="w"> </span>install<span class="w"> </span>hwpkit<span class="o">[</span>image<span class="o">]</span><span class="w">     </span><span class="c1"># + seal / signature insertion  (adds Pillow)</span>
