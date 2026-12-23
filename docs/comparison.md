@@ -25,7 +25,7 @@ these are the options. Here's how they actually differ.
 Use it when you need to **read or edit HWP/HWPX anywhere** — Linux servers, CI,
 containers, serverless — with no Hancom license and no Windows. It extracts
 clean text (great for RAG), fills forms, ticks checkboxes, and stamps
-seal/signature images, then writes a file Hancom opens cleanly. One API
+seal/signature images. Hancom opens the `.hwp` files it saves. One API
 ([`open_document`](api.md)) covers both formats.
 
 ### [`pyhwp`](https://github.com/mete0r/pyhwp)
