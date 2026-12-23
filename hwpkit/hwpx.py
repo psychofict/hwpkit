@@ -319,7 +319,10 @@ class HwpxFile:
 
     Paragraphs are indexed in document order across every section (nested
     table-cell paragraphs included), matching `hwpkit.records.index_paragraphs`.
-    There is no layout cache to invalidate — Hancom recomputes from the XML.
+    An `.hwpx` file caches each paragraph's line layout in
+    `hp:linesegarray`. Rewriting a paragraph's text or adding an image drops
+    that paragraph's cache so Hancom Office lays it out again, but a swap of
+    the same length keeps the cache.
 
     In a file with tracked changes the paragraphs are the ones a reader sees,
     the same as `extract_text_from_hwpx` returns. Where a change reaches past
@@ -348,6 +351,7 @@ class HwpxFile:
 
     @classmethod
     def open(cls, path: str) -> "HwpxFile":
+        """Open a file as with `HwpxFile(path)`."""
         return cls(path)
 
     def _load(self):
@@ -374,6 +378,11 @@ class HwpxFile:
         return len(self._paras)
 
     def paragraph_text(self, index: int) -> str:
+        r"""Return the visible text of paragraph `index`.
+
+        Text deleted by a tracked change is omitted.
+        Tabs are `\t` and line breaks are `\n`.
+        """
         return self._paras[index][1].text()
 
     def paragraphs(self):
@@ -383,6 +392,11 @@ class HwpxFile:
             yield i, paragraph.text()
 
     def describe(self) -> str:
+        """Return one line per paragraph with its index and text.
+
+        The text is truncated to 70 characters.
+        Use this to find the paragraph index for a form field.
+        """
         return "\n".join(f"P{i:3d}: {text[:70]!r}" for i, text in self.paragraphs())
 
     # -- edits ------------------------------------------------------------- #
