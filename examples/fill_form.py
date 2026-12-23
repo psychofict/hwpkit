@@ -7,7 +7,7 @@ then describe the edits in a JSON file:
     {
       "template": "template.hwp",
       "output":   "filled.hwp",
-      "inject":  { "24": "홍길동", "26": "2023021683" },
+      "inject":  { "24": "홍길동", "26": "0000000000" },
       "replace": { "75": "2026. 05. 19." },
       "swap":    { "40": ["□ 석사", "☑ 석사"] }
     }
