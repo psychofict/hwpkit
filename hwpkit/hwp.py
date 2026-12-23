@@ -60,6 +60,7 @@ class HwpFile:
 
     @classmethod
     def open(cls, path: str) -> "HwpFile":
+        """Open a file as with `HwpFile(path)`."""
         return cls(path)
 
     def __len__(self):
@@ -71,30 +72,63 @@ class HwpFile:
         return spos, local, self._sections[spos][1]
 
     def paragraph_text(self, index: int) -> str:
+        r"""Return the text of paragraph `index`.
+
+        Tabs are `\t` and line breaks are `\n`.
+        Tables, pictures, fields, and other controls are omitted.
+        Return `""` if the paragraph contains no text.
+        """
         spos, local, recs = self._locate(index)
         pr = R.index_paragraphs(recs)[local]
         pt = R._para_text_after(recs, pr)
         return R._extract_para_text(recs[pt]["body"]) if pt is not None else ""
 
     def paragraphs(self):
+        """Yield `(index, text)` for each paragraph in document order."""
         for i in range(len(self._paras)):
             yield i, self.paragraph_text(i)
 
     def describe(self) -> str:
+        """Return one line per paragraph with its index and text.
+
+        The text is truncated to 70 characters.
+        Use this to find the paragraph index for a form field.
+        """
         return "\n".join(f"P{i:3d}: {t[:70]!r}" for i, t in self.paragraphs())
 
     # -- text edits (delegate to the records-level functions) -------------- #
     def inject_text(self, index: int, text: str):
+        r"""Fill an empty paragraph.
+
+        Raise `ValueError` if the paragraph is not empty.
+        A paragraph containing only a table or a picture is not empty.
+        `\n` inserts a line break within the paragraph.
+        """
         spos, local, recs = self._locate(index)
         R.inject_text(recs, local, text)
         self._dirty_sections.add(spos)
 
     def replace_text(self, index: int, text: str):
+        """Replace all text in paragraph `index`.
+
+        The new text takes the formatting at the start of the old text.
+        Tables, pictures, fields, and other controls are kept: those before
+        the old text stay before the new text, and the rest follow it.
+        Do not pass `""` for a paragraph that had text, as this can corrupt
+        the file when combined with other table-cell edits; pass `" "` instead.
+        """
         spos, local, recs = self._locate(index)
         R.replace_text(recs, local, text)
         self._dirty_sections.add(spos)
 
     def swap_in_para_text(self, index: int, old: str, new: str):
+        """Replace the first `old` with `new` in paragraph `index`.
+
+        Formatting is preserved.
+        `old` and `new` must have the same number of UTF-16 code units and
+        contain no tabs or line breaks.
+        Raise `ValueError` otherwise or if the paragraph does not hold `old`.
+        """
         spos, local, recs = self._locate(index)
         R.swap_in_para_text(recs, local, old, new)
         self._dirty_sections.add(spos)

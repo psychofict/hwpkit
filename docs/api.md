@@ -49,6 +49,25 @@ list; the editors below mutate it in place.
 
 ::: hwpkit.records.describe
 
+::: hwpkit.records.parse
+
+::: hwpkit.records.serialize
+
+::: hwpkit.records.decompress
+
+::: hwpkit.records.compress
+
+::: hwpkit.records.index_paragraphs
+
+::: hwpkit.pipeline.section0_sid
+
+::: hwpkit.pipeline.docinfo_sid
+
+::: hwpkit.pipeline.file_header_compressed
+
+Record tag numbers: `TAG_PARA_HEADER`, `TAG_PARA_TEXT`, `TAG_PARA_CHAR_SHAPE`
+and `TAG_PARA_LINE_SEG`.
+
 ## Functional helpers (`.hwpx`)
 
 ::: hwpkit.hwpx.fill_hwpx
@@ -56,6 +75,8 @@ list; the editors below mutate it in place.
 ## Image insertion
 
 ::: hwpkit.picture.place_image
+
+::: hwpkit.picture.register_bindata
 
 ## Low-level CFB container
 

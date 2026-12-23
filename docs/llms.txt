@@ -153,29 +153,30 @@ Open a .hwp or .hwpx and return a uniform editor — HwpFile or HwpxFile, detect
 Both classes expose the same methods, so code written against one works against the other.
 Load a binary .hwp, edit it in memory, and save a new file.
 Paragraphs are indexed in document order across every BodyText/Section* stream, matching HwpxFile's convention. A distribution (배포용) document, whose text is encrypted, raises ValueError.
-place_image ( index: int, image_path: str, width_mm: Optional [ float ] = None,) -> int
-Embed image_path and anchor it in paragraph index. width_mm sets the displayed width (height follows aspect); native size if omitted. Returns the new bin id. Needs Pillow (hwpkit[image]).
-save ( out_path: str)
-Write a new .hwp. Only edited sections (and DocInfo, if an image was added) are re-serialized; the rest of the container is rebuilt from the original entries with the directory tree preserved.
-In-memory editor for a .hwpx. Mirrors the binary edit API (inject_text / replace_text / swap_in_para_text) but on OWPML, so the same calling code works across both Hancom formats.
-Paragraphs are indexed in document order across every section (nested table-cell paragraphs included), matching hwpkit.records.index_paragraphs. There is no layout cache to invalidate — Hancom recomputes from the XML.
-In a file with tracked changes the paragraphs are the ones a reader sees, the same as extract_text_from_hwpx returns. Where a change reaches past its paragraph, only swap_in_para_text can edit that paragraph; the other editing methods raise ValueError.
-from hwpkit.hwpx import HwpxFile doc = HwpxFile.open("form.hwpx") doc.replace_text(12, "홍길동") doc.swap_in_para_text(8, "□ 동의", "☑ 동의") doc.save("out.hwpx")
+open ( path: str) -> 'HwpFile'
+Open a file as with HwpFile(path).
+paragraph_text ( index: int) -> str
+Return the text of paragraph index.
+Tabs are \t and line breaks are \n. Tables, pictures, fields, and other controls are omitted. Return "" if the paragraph contains no text.
 paragraphs ()
-Yield (index, text) for every paragraph — the HWPX analogue of records.describe, for locating which index is which form field.
-replace_text ( index: int, text: str)
-Rewrite paragraph index's entire text content (keeps the first run's char formatting; drops any extra runs' text).
+Yield (index, text) for each paragraph in document order.
+describe () -> str
+Return one line per paragraph with its index and text.
+The text is truncated to 70 characters. Use this to find the paragraph index for a form field.
 inject_text ( index: int, text: str)
-Fill an empty paragraph. Raises if it already has text (use replace_text to overwrite).
+Fill an empty paragraph.
+Raise ValueError if the paragraph is not empty. A paragraph containing only a table or a picture is not empty. \n inserts a line break within the paragraph.
+replace_text ( index: int, text: str)
+Replace all text in paragraph index.
+The new text takes the formatting at the start of the old text. Tables, pictures, fields, and other controls are kept: those before the old text stay before the new text, and the rest follow it. Do not pass "" for a paragraph that had text, as this can corrupt the file when combined with other table-cell edits; pass " " instead.
 swap_in_para_text ( index: int, old: str, new: str)
-Replace the first occurrence of old with new inside paragraph index (e.g. a checkbox □ → ☑). old must lie within a single stretch of text: not across runs, line breaks or tabs. Text deleted by a tracked change is never matched.
-place_image ( paragraph_index: int, image_path: str, width_mm: float = None,) -> str
-Embed image_path and anchor it (inline, treat-as-char) at the end of paragraph paragraph_index. width_mm sets the displayed width (height follows aspect); native size if omitted. Returns the image id.
+Replace the first old with new in paragraph index.
 
 ## Changelog
 
 Changelog ¶
 All notable changes to hwpkit are documented here. The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
+- Added a CI test that checks the documented API against the public API and fixed gaps in the API reference and a class docstring.
 Everyone should upgrade to 1.0.5.
 - Read and edit only BodyText sections in .hwp files. Files with tracked changes no longer return duplicate text or direct edits to the ViewText copy.
 - Raise ValueError for distribution .hwp files. The error explains that the text is encrypted in ViewText and is not supported.
@@ -199,7 +200,6 @@ A documentation release: the PyPI page and the docs site's home page are rewritt
 Python 3.14 and 3.15 support and a file-handle fix. Fully compatible with 1.0.2.
 - place_image closes the image file. The image was opened to read its size and left open, so on Windows the seal or signature file stayed locked after the call. HwpFile.place_image, HwpxFile.place_image and the file-to-file place_image now close it.
 - cfb.load closes the container on a damaged file. The handle is released when reading fails part-way, which matters in batch jobs that meet broken files.
-- Python 3.14 and 3.15 in the supported versions and the CI matrix. All 67 tests, including those on a real government form, pass on Python 3.9 to 3.15.
 
 ## hwpkit vs alternatives
 
