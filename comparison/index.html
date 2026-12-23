@@ -194,7 +194,7 @@
         "description": "How hwpkit differs from pyhwp, pyhwpx and olefile: pure Python against COM automation, write support, HWPX coverage, and what each one can do.",
         "url": "https://hwpkit.ebenworks.co/comparison/",
         "inLanguage": "en",
-        "dateModified": "2026-12-22",
+        "dateModified": "2026-12-23",
         "isPartOf": { "@id": "https://hwpkit.ebenworks.co/#library" },
         "author": { "@id": "https://ebenworks.co/#organization" },
         "publisher": { "@id": "https://ebenworks.co/#organization" }
@@ -1021,7 +1021,7 @@ these are the options. Here's how they actually differ.</p>
 <p>Use it when you need to <strong>read or edit HWP/HWPX anywhere</strong> — Linux servers, CI,
 containers, serverless — with no Hancom license and no Windows. It extracts
 clean text (great for RAG), fills forms, ticks checkboxes, and stamps
-seal/signature images, then writes a file Hancom opens cleanly. One API
+seal/signature images. Hancom opens the <code>.hwp</code> files it saves. One API
 (<a href="../api/"><code>open_document</code></a>) covers both formats.</p>
 <h3 id="pyhwp"><a href="https://github.com/mete0r/pyhwp"><code>pyhwp</code></a><a class="headerlink" href="#pyhwp" title="Permanent link">&para;</a></h3>
 <p>The reference implementation for the <strong>binary HWP 5.0 record format</strong> and for
@@ -1040,10 +1040,10 @@ rewrite a stream <em>only if its byte length is unchanged</em> — which it almo
 is once you insert Korean text. <code>hwpkit</code> uses <code>olefile</code> on the read side and
 adds the full container rewrite on top.</p>
 <h2 id="the-short-version">The short version<a class="headerlink" href="#the-short-version" title="Permanent link">&para;</a></h2>
-<p><code>hwpkit</code> is the only option that <strong>reads, edits, and stamps images into both
-<code>.hwp</code> and <code>.hwpx</code></strong> in <strong>portable, pure Python</strong> — no Hancom, no Windows, no
-COM bridge. If your code runs anywhere other than a Windows desktop, that's the
-difference that matters.</p>
+<p>Of these four, <code>hwpkit</code> is the only one that <strong>reads, edits, and stamps images
+into both <code>.hwp</code> and <code>.hwpx</code></strong> in <strong>portable, pure Python</strong> — no Hancom, no
+Windows, no COM bridge. If your code runs anywhere other than a Windows
+desktop, that's the difference that matters.</p>
 <p><a class="md-button md-button--primary" href="../quickstart/">Get started →</a></p>
 
 
