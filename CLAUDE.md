@@ -172,7 +172,9 @@ docstring names the fonts it needs. GitHub serves README images under
 `default-src 'none'`, so the files carry no fonts or links: text is drawn as outlines
 and the form pictures are embedded. The hero animation plays once (about 4.4 s) and
 opens on its final state under reduced motion. The README links images by absolute
-`raw.githubusercontent.com/.../main/` URLs so PyPI shows them too.
+`raw.githubusercontent.com/.../main/` URLs so PyPI shows them too. The README no longer
+shows the figures band, but the PyPI page of 1.0.5 still loads both figures files from
+`main`, so keep them until a newer release has replaced that page.
 
 ## Docs site
 

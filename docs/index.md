@@ -81,7 +81,7 @@ hide:
 
 <section class="hk-section hk-section--stats hk-reveal" aria-label="Usage">
 <dl class="hk-stats">
-<div><dt>All-time PyPI downloads</dt><dd>58,830</dd><p class="hk-mark">Source: pepy.tech, read 21 December 2026.</p></div>
+<div><dt>All-time PyPI downloads</dt><dd>60,312</dd><p class="hk-mark">Source: pepy.tech, through 21 December 2026, including automated CI downloads.</p></div>
 <div><dt>Downloads from South Korea</dt><dd>75%</dd><p class="hk-mark">Source: ClickPy (ClickHouse’s public PyPI dataset), downloads made with pip and uv from 23 June to 20 December 2026.</p></div>
 <div><dt>Consecutive South Korean download days</dt><dd>181</dd><p class="hk-mark">Source: ClickPy (ClickHouse’s public PyPI dataset), daily downloads made with pip and uv from 23 June to 20 December 2026.</p></div>
 </dl>

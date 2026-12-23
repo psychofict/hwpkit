@@ -58,7 +58,7 @@ HEADLINE = ["Fill and stamp", "HWP/HWPX forms in", "server-side Python"]
 
 # LEDGER rows 11.127 to 11.129: labels as on the docs home page.
 FIGURES = [
-    ("All-time PyPI downloads", "58,830"),
+    ("All-time PyPI downloads", "60,312"),
     ("Downloads from South Korea", "75%"),
     ("Consecutive South Korean download days", "181"),
 ]

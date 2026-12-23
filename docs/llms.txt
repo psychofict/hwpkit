@@ -35,8 +35,8 @@ hwpkit reads binary HWP manuscripts for Refcheck and makes bills from South Kore
 hwpkit filled and stamped 별지 제11호서식, a public Korean fire-service form under the Enforcement Rule of the Act on Installation and Management of Fire-Fighting Systems. The image was rendered from the saved file.
 Saved 이행완료보고서.hwpx
 All-time PyPI downloads
-58,830
-Source: pepy.tech, read 21 December 2026.
+60,312
+Source: pepy.tech, through 21 December 2026, including automated CI downloads.
 Downloads from South Korea
 75%
 Source: ClickPy (ClickHouse’s public PyPI dataset), downloads made with pip and uv from 23 June to 20 December 2026.
