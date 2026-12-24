@@ -5,8 +5,6 @@ Sitemap: https://hwpkit.ebenworks.co/sitemap.xml
 Sitemap: https://hwpkit.ebenworks.co/sitemap-pages.xml
 
 # EBENWORKS-AI-CRAWLERS:BEGIN — generated, do not edit between the markers
-# Source: infra/docs/ai-crawlers.json · sync: infra/scripts/sync-ai-crawlers.py
-#
 # Answer and search engines are allowed by name below, including the AI ones:
 # being cited in an answer is distribution. Training crawlers are denied by
 # name, and that refusal is the licence position — see the terms of use for

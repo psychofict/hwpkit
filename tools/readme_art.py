@@ -11,7 +11,7 @@ are embedded. The animation is CSS inside the SVG: it plays once, and under
 The hero repeats the docs home page's hero: the script lines, the cover positions over the
 filled form and the seal position are read from ``docs/index.md``, and the pictures from
 ``docs/assets/images/home``, so the README cannot drift from the site. The figures are the
-public LEDGER rows 11.127 to 11.129; change them here only when those rows change.
+ones published on the docs home page; change them here only when those change.
 
 Fonts (none are committed):
   --plex-sans  IBM Plex Sans, the variable latin woff2 from Google Fonts. `mkdocs build`
@@ -56,7 +56,7 @@ START, STEP = 700, 190
 
 HEADLINE = ["Fill and stamp", "HWP/HWPX forms in", "server-side Python"]
 
-# LEDGER rows 11.127 to 11.129: labels as on the docs home page.
+# Figures and labels as on the docs home page.
 FIGURES = [
     ("All-time PyPI downloads", "60,312"),
     ("Downloads from South Korea", "75%"),

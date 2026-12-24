@@ -131,8 +131,7 @@ extra:
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/hwpkit/
       name: hwpkit on PyPI
-    # The maintainer's accounts (EBE-293, 9 October 2026; Bluesky 12 October
-    # 2026), the same four every Ebenworks site's "Find us" row carries.
+    # The maintainer's accounts, the same four every Ebenworks site's "Find us" row carries.
     - icon: fontawesome/brands/linkedin
       link: https://www.linkedin.com/company/ebenworks
       name: Ebenworks on LinkedIn

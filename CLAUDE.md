@@ -141,17 +141,12 @@ a published GitHub Release** (never by a push). To cut a release:
    if classifiers changed, check them against `trove-classifiers`). A clean-venv
    `pip install -e .[full]` + `pytest` catches metadata/import breakage.
 3. Open a pull request with the version bump and the changelog entry; releases
-   go through a pull request like every other change. When CI is green, merge it
-   with `infra/scripts/land-local.sh <checkout> <head commit>` (the commit and its
-   author stay as they are, and GitHub marks the pull request merged), push the tag with
-   `ew-push.py tag -C <checkout> vX.Y.Z --eben-said "<his release words>"`, then
-   `gh release create vX.Y.Z --verify-tag` → this fires `publish.yml`. PyPI
-   versions are immutable — never reuse one.
-4. The publish job then waits at the protected `pypi` environment until
-   psychofict approves it: read `gh run list --workflow publish.yml`, and approve
-   with `gh api -X POST repos/psychofict/hwpkit/actions/runs/<id>/pending_deployments
-   -F "environment_ids[]=<env id>" -f state=approved` under
-   `EW_GITHUB_OK="<Eben's release words>"`. Confirm `https://pypi.org/pypi/hwpkit/X.Y.Z/json`
+   go through a pull request like every other change. When CI is green, merge it,
+   push the tag `vX.Y.Z` and run `gh release create vX.Y.Z --verify-tag`, which
+   fires `publish.yml`. PyPI versions are immutable: never reuse one. The
+   maintainer's own commands for these steps are kept outside this repository.
+4. The publish job then waits at the protected `pypi` environment for the
+   maintainer's approval. Confirm `https://pypi.org/pypi/hwpkit/X.Y.Z/json`
    answers (it lags a minute or two) and that a fresh `pip install` works.
 
 CI (`ci.yml`) runs the test matrix (Python 3.9–3.15) on push/PR and installs
@@ -166,8 +161,8 @@ The README's hero, figures band and bill-test panel are SVG files in `assets/rea
 each with a `-narrow` phone version chosen by `<picture>` below 640 px (PyPI strips
 `<source>` and shows the wide one). They are generated, never edited by hand:
 `tools/readme_art.py` reads the script lines, cover positions, seal and bill panel from
-`docs/index.md`, and the figures from its `FIGURES` list (LEDGER rows 11.127 to 11.129).
-Rerun it after any change to those parts of the docs home or to the ledger figures; its
+`docs/index.md`, and the figures from its `FIGURES` list (their sources are noted there).
+Rerun it after any change to those parts of the docs home or to the figures; its
 docstring names the fonts it needs. GitHub serves README images under
 `default-src 'none'`, so the files carry no fonts or links: text is drawn as outlines
 and the form pictures are embedded. The hero animation plays once (about 4.4 s) and
@@ -194,7 +189,7 @@ out of the working tree entirely.
 
 ## Search and AI visibility
 
-The fleet rules for `llms.txt`, the Organization node, page comments and the About link are in `infra/docs/FLEET.md`, section "Host checks". This is where they live in this repository.
+This is where `llms.txt`, the Organization node, page comments and the About link live in this repository.
 
 - `docs/llms.txt` lists the pages. `overrides/main.html` carries the per-page JSON-LD, including the minimal Organization node for Ebenworks as maintainer.
 - The home page's H1 is a literal `<h1>`, because the table-of-contents extension appends a pilcrow to Markdown headings.
@@ -203,11 +198,11 @@ The fleet rules for `llms.txt`, the Organization node, page comments and the Abo
 
 The target is 99 or more on `geo audit --url https://hwpkit.ebenworks.co`; run the audit's code offline against a local build first.
 
-- **Generated files.** `docs/llms.txt`, `docs/llms-full.txt`, `docs/.well-known/ai.txt` and `docs/ai/{summary,faq,service}.json` are written by the Ebenworks workspace script `geo-files.py` from a local build of this site (`mkdocs build`, then any static server on the `site/` folder, then `geo-files.py hwpkit.ebenworks.co --out <dir> --source <server>`). Copy those six files only. Regenerate after any change to the docs copy and at least every 60 days. The script is not in this repository.
+- **Generated files.** `docs/llms.txt`, `docs/llms-full.txt`, `docs/.well-known/ai.txt` and `docs/ai/{summary,faq,service}.json` are written by the maintainer's script `geo-files.py` from a local build of this site (`mkdocs build`, then any static server on the `site/` folder, then `geo-files.py hwpkit.ebenworks.co --out <dir> --source <server>`). Copy those six files only. Regenerate after any change to the docs copy and at least every 60 days. The script is not in this repository.
 - **`exclude_docs` in `mkdocs.yml`** lets `docs/.well-known/` through; MkDocs drops dot-folders by default. GitHub Pages serves it because `mkdocs gh-deploy` writes `.nojekyll`.
 - **The home FAQ lives in `docs/index.md`** as `<details class="faq-item question">` entries, one `<p>` of plain text each (no inline code or links, so the visible words, the `FAQPage` data and `ai/faq.json` stay identical). `hooks/geo.py` reads them back out of the rendered page and `overrides/main.html` emits the `FAQPage` node. Every sentence comes from this site's own pages. Keep it at eight entries or fewer.
 - **Stuffing margin.** The audit flags one word above 2.5% of the page's four-letter-plus words. On the home page the top words (`hwpx`, `hancom`) sit at about 2.3%. Adding prose that repeats "hwpkit", "HWPX" or "Hancom" without adding other text brings the penalty back. Two headings were reworded for this ("The problem it solves", "Why use it") and one Next steps line ("how both formats map onto one model").
 - **`dateModified`** is the date of the last commit to a page's source file (`hooks/geo.py`), never the build date. Without git history it is left out.
 - **`/feed.xml`** is built by the same hook from the blog posts' front matter dates. It is skipped if there are fewer than two posts.
 - **JSON-LD company and founder blocks** in `overrides/main.html` are copies of the record on the corporate site; change them only to match it.
-- **Known:** Material's `md-overlay` and `md-search__overlay` class names count as a popup signal (1 point). `docs/robots.txt` refuses the named training crawlers although the docs are MIT licensed; crawler policy is set fleet-wide (`infra/docs/FLEET.md`, "Legal pages, ownership and crawler policy").
+- **Known:** Material's `md-overlay` and `md-search__overlay` class names count as a popup signal (1 point). `docs/robots.txt` refuses the named training crawlers although the docs are MIT licensed; crawler policy is the same on all the maintainer's sites.
