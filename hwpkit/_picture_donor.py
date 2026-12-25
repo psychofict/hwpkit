@@ -13,8 +13,13 @@ import base64
 CH_DISP_W, CH_DISP_H = 16, 20          # CTRL_HEADER: display box w/h (u32, HWPUNIT)
 SC_NATIVE_W, SC_NATIVE_H = 20, 24      # SHAPE_COMPONENT: native w/h (u32)
 SC_DISP_W, SC_DISP_H = 28, 32          # SHAPE_COMPONENT: display w/h (u32)
+SC_OFFSET = 8                          # SHAPE_COMPONENT: x/y offset (i32)
+SC_CENTER = 42                         # SHAPE_COMPONENT: rotation center x/y (i32)
+SC_MATRICES = 52                       # translation, scale, rotation (3 x 6 doubles)
 PIC_BIN_ID = 71                        # SHAPE_COMPONENT_PICTURE: bin id (u16)
 PIC_RECT = 12                          # 4 corner points (i32 x,y) -> native rect
+PIC_CROP = 44                          # crop left/top/right/bottom (i32)
+PIC_SOURCE = 82                        # source image w/h (u32)
 
 CTRL_HEADER = base64.b64decode(
     "IG9zZxEjKgQAAAAAAAAAAPBRAAAEEAAAAwAAAAAAAAAAAAAA1xBNXQAAAABKAPitvLmFx8iy5LIuAA0ACgDQxvi8IAD4rby5WMcgAHTHhLk6ACAA/KxZ1TCuIMIVyPS8tdHgwoC9XwBtrV8AjMiwxi4AagBwAGcADQAKANDG+LwgAPitvLlYxyAAbNAwrjoAIAAArFy4IAA1ADkAOABwAGkAeABlAGwALAAgADjBXLggADEAIAAgACAAIAAgACAAIAAAAA=="

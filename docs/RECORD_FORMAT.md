@@ -165,12 +165,15 @@ A picture is a **GSO** (general shape object). In the host paragraph:
   `PARA_LINE_SEG` with the 36-byte dummy ([GOTCHAS §2](GOTCHAS.md#2-why-does-my-injected-text-render-as-a-smashed-single-line)).
 - **`CTRL_HEADER` (`0x47`)**, ctrl-id `"gso "` — common object position/
   size attributes (HWPUNIT).
-- **`SHAPE_COMPONENT` (`0x4C`)**, ctrl-id `"$pic"`, then 4×4 transform
-  matrices as IEEE-754 `double` (identity = `00 00 00 00 00 00 f0 3f`).
+- **`SHAPE_COMPONENT` (`0x4C`)**, ctrl-id `"$pic"`, then the transform
+  matrices as IEEE-754 `double` (`1.0` = `00 00 00 00 00 00 f0 3f`): from
+  offset 52, translation, scale (`display / native`) and rotation, six
+  doubles each.
 - **`SHAPE_COMPONENT_PICTURE` (`0x55`)**, 91 bytes observed: border
-  line/fill, 4 corner points (image rect, HWPUNIT), crop, inner margins,
-  then the **`bin_id` (uint16) at offset 71**, then bright/contrast/
-  effect. Extents are pixels × 75 (see
+  line/fill, 4 corner points (image rect, HWPUNIT), crop (4 × int32 at
+  offset 44), inner margins, then the **`bin_id` (uint16) at offset 71**,
+  then bright/contrast/effect and the source size (2 × uint32 at offset
+  82). Extents are pixels × 75 (see
   [OBJECT_MODEL.md](OBJECT_MODEL.md#the-shared-unit-hwpunit-17200-inch)).
 
 So: register bytes (1+2), then anchor the GSO chain (3) in a target

@@ -13,7 +13,7 @@ Inserting a picture touches three places (see docs/RECORD_FORMAT.md
 
 The picture-object bytes come from a real Hancom file (see
 `_picture_donor`), so they are byte-identical to genuine output — only the
-bin-id and the size fields are patched.
+bin-id and the size, scale and crop fields are patched.
 
 Extents use HWPUNIT = 1/7200 inch; a bitmap's native extent is pixels x 75
 (= 7200/96, i.e. assume 96 px/inch). See GOTCHAS.md §5.
@@ -134,6 +134,18 @@ def build_picture_records(bin_id: int, native_w: int, native_h: int,
         struct.pack_into("<i", pic, off, x)
         struct.pack_into("<i", pic, off + 4, y)
         off += 8
+
+    # The donor also carries its own offset, rotation center, scale, crop box
+    # and source size. Viewers that draw from these would keep the donor's
+    # size and position, so derive them from this image as well.
+    struct.pack_into("<ii", sc, D.SC_OFFSET, 0, 0)
+    struct.pack_into("<ii", sc, D.SC_CENTER, disp_w // 2, disp_h // 2)
+    struct.pack_into("<18d", sc, D.SC_MATRICES,
+                     1, 0, 0, 0, 1, 0,
+                     disp_w / native_w, 0, 0, 0, disp_h / native_h, 0,
+                     1, 0, 0, 0, 1, 0)
+    struct.pack_into("<4i", pic, D.PIC_CROP, 0, 0, native_w, native_h)
+    struct.pack_into("<II", pic, D.PIC_SOURCE, native_w, native_h)
 
     return [
         _mkrec(TAG_CTRL_HEADER, para_level + 1, ch),
