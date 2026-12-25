@@ -11,6 +11,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Added a CI test that checks the documented API against the public API
   and fixed gaps in the API reference and a class docstring.
 
+### Fixed
+
+- **`.hwp` `place_image` writes the scale, crop box and source size of the
+  image it places.** The picture record kept the values of the bundled
+  donor picture, so Polaris Office drew the image at the wrong size and
+  position.
+
 ## [1.0.5] — 2026-12-23
 
 Everyone should upgrade to 1.0.5.

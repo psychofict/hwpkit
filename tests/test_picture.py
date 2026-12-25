@@ -88,6 +88,21 @@ def test_build_picture_records_patches_fields():
     assert pts == [(0, 0), (600, 0), (600, 300), (0, 300)]
 
 
+def test_build_picture_records_leaves_no_donor_geometry():
+    _ch, sc, pic = P.build_picture_records(bin_id=1, native_w=600, native_h=300,
+                                           disp_w=200, disp_h=150, para_level=0)
+    assert struct.unpack_from("<ii", sc["body"], D.SC_OFFSET) == (0, 0)
+    assert struct.unpack_from("<ii", sc["body"], D.SC_CENTER) == (100, 75)
+    matrices = struct.unpack_from("<18d", sc["body"], D.SC_MATRICES)
+    identity = (1, 0, 0, 0, 1, 0)
+    assert matrices[:6] == identity                          # translation
+    assert matrices[6:12] == (200 / 600, 0, 0, 0, 0.5, 0)    # display / native
+    assert matrices[12:] == identity                         # rotation
+    # the whole image is shown, and its source size is its own
+    assert struct.unpack_from("<4i", pic["body"], D.PIC_CROP) == (0, 0, 600, 300)
+    assert struct.unpack_from("<II", pic["body"], D.PIC_SOURCE) == (600, 300)
+
+
 def test_anchor_picture_into_empty_paragraph():
     # synthetic section: empty paragraph (chars=1, no PARA_TEXT) + lineseg, then next para
     ph = {"tag": R.TAG_PARA_HEADER, "level": 2, "size": 4, "header_len": 4,
